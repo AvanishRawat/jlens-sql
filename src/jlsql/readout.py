@@ -9,27 +9,28 @@ from jlsql.data import Schema
 from jlsql.lens import Lens
 from jlsql.models import LoadedModel
 
-FORMS = ("space", "bare")  # " name" (after a space) and "name" (after "." or a quote)
+# Qwen merges the character before a name into its first token, so SELECT name, T1.name and
+# count(name) contain three different tokens: " name", ".name" and "(name".
+FORMS = {"space": " ", "dot": ".", "paren": "("}
 
 
 @dataclass(frozen=True)
 class Candidates:
-    """Token IDs of every column name and its table name, in both written forms."""
+    """Token IDs of every column name, in each written form, and of its table name."""
 
     names: tuple[str, ...]                             # "table.column"
     column_tokens: dict[str, tuple[tuple[int, ...], ...]]  # form -> token IDs per column
-    table_tokens: dict[str, tuple[tuple[int, ...], ...]]   # form -> its table's token IDs
+    table_tokens: tuple[tuple[int, ...], ...]          # its table, always " table" (as in FROM table)
     token_ids: tuple[int, ...]                         # all distinct IDs; the order scores are saved in
 
 
 def make_candidates(tokenizer, schema: Schema) -> Candidates:
-    def ids(name: str, form: str) -> tuple[int, ...]:
-        text = " " + name if form == "space" else name
+    def ids(text: str) -> tuple[int, ...]:
         return tuple(tokenizer(text, add_special_tokens=False)["input_ids"])
 
-    cols = {f: tuple(ids(c.name, f) for c in schema.columns) for f in FORMS}
-    tabs = {f: tuple(ids(c.table, f) for c in schema.columns) for f in FORMS}
-    distinct = sorted({t for group in (cols, tabs) for f in FORMS for toks in group[f] for t in toks})
+    cols = {form: tuple(ids(before + c.name) for c in schema.columns) for form, before in FORMS.items()}
+    tabs = tuple(ids(" " + c.table) for c in schema.columns)
+    distinct = sorted({t for names in (*cols.values(), tabs) for toks in names for t in toks})
     return Candidates(tuple(c.full_name for c in schema.columns), cols, tabs, tuple(distinct))
 
 
@@ -110,4 +111,4 @@ def column_scores(scores: Scores, cand: Candidates, method: str, form: str) -> n
         return np.stack([logprobs[..., [index[t] for t in toks]].mean(-1) for toks in token_lists], axis=-1)
 
     result = mean_over(cand.column_tokens[form])
-    return result if method == "A" else result + mean_over(cand.table_tokens[form])
+    return result if method == "A" else result + mean_over(cand.table_tokens)

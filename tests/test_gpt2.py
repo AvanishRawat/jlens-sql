@@ -37,7 +37,7 @@ def test_shapes(m, result):
         assert s.logits.shape == (12, len(POSITIONS), len(cand.token_ids))
         assert s.logz.shape == (12, len(POSITIONS))
         assert (s.logprobs < 0).all()
-    assert column_scores(scores[0], cand, "B", "bare").shape == (12, len(POSITIONS), 3)
+    assert column_scores(scores[0], cand, "B", "dot").shape == (12, len(POSITIONS), 3)
 
 
 @pytest.mark.parametrize("which, use_jacobian", [(0, True), (1, False)])

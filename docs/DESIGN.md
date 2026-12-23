@@ -247,6 +247,7 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-22 | Score three spellings of each column: after a space, a dot and an opening bracket (`" name"`, `".name"`, `"(name"`). Table names use the space spelling | Qwen merges the character before a name into its first token, so each spelling is a different token | Scoring the bare `name`, which rarely appears in SQL |
 | 2026-12-22 | Commit locally on a branch; Avi reviews and pushes. Public repo, with private details kept out of the public design doc | Avi reviews everything before it is public | Claude pushing directly |
 | 2026-12-22 | Provisional prompt: `CREATE TABLE` schema first, question last, SQL-only output | The model reads left to right, so only tokens after the question can reflect it. The final format is chosen on build | Question first |
 | 2026-12-22 | Apache-2.0 for the code; Spider data stays CC BY-SA 4.0 | Matches the reference lens code | MIT |
@@ -286,6 +287,7 @@ All settled by Avi on 2026-12-22; see the decision log. Multi-token methods comp
 
 - [ ] Thinking mode on or off.
 - [ ] Which lens wins: J-lens, J++, R-lens or logit lens.
+- [ ] Column spelling for the readout: space only vs. all three combined (*proposed:* compare on the config half of the pilot).
 - [ ] Self-consistency K, set from cost vs. benefit on the tune split.
 - [ ] Demo framework and look: a static page, Streamlit or Gradio.
 - [ ] Project name.

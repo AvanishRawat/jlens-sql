@@ -54,6 +54,18 @@ def test_token_at_char_finds_sql_after_a_code_fence(tokenizers):
     assert tok.decode(ids[i:]) == "SELECT name FROM singer"
 
 
+@pytest.mark.parametrize("form, sql", [
+    ("space", "SELECT {} FROM singer"), ("dot", "SELECT T1.{} FROM singer AS T1"), ("paren", "SELECT count({}) FROM singer")])
+def test_spellings_match_the_tokens_in_real_sql(tokenizers, form, sql):
+    tok = tokenizers["qwen3.5-4b"]
+    names = ("name", "Name", "singer_id", "Budget_in_Billions")
+    schema = Schema("d", ("singer",), tuple(Column("singer", n, "text") for n in names), (), ())
+    cand = make_candidates(tok, schema)
+    for name, want in zip(names, cand.column_tokens[form]):
+        ids = tok(sql.format(name), add_special_tokens=False)["input_ids"]
+        assert any(tuple(ids[i : i + len(want)]) == want for i in range(len(ids))), (name, tok.decode(ids))
+
+
 @pytest.mark.parametrize("key, name", [(k, n) for k in PIN["lenses"] for n in PIN["lenses"][k]])
 def test_every_pinned_lens_names_its_exact_model(key, name):
     folder = PIN["lenses"][key][name]["file"].rsplit("/", 1)[0]

@@ -15,7 +15,7 @@ from jlsql.store import is_done, load_scores, save_scores
 COLS = ((10,), (10,), (11, 12))
 TABS = ((20,), (21,), (21,))
 CAND = Candidates(("singer.name", "concert.name", "concert.year"),
-                  {"space": COLS, "bare": COLS}, {"space": TABS, "bare": TABS}, (10, 11, 12, 20, 21))
+                  {"space": COLS, "dot": COLS, "paren": COLS}, TABS, (10, 11, 12, 20, 21))
 
 
 def scores():
