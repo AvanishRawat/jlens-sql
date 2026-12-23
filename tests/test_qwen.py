@@ -62,7 +62,8 @@ def test_every_pinned_lens_names_its_exact_model(key, name):
         assert yaml.safe_load(f)["hf_model_name"] == PIN["models"][key]["id"]
 
 
-def test_full_path_on_a_tiny_random_qwen(tokenizers):
+@pytest.mark.parametrize("dtype, tolerance", [(torch.float32, 1e-3), (torch.float16, 5e-2)])  # Colab uses fp16
+def test_full_path_on_a_tiny_random_qwen(tokenizers, dtype, tolerance):
     pin = PIN["models"]["qwen3.5-2b"]
     config = AutoConfig.from_pretrained(pin["id"], revision=pin["revision"]).get_text_config()
     config.update({"hidden_size": 64, "intermediate_size": 128, "num_hidden_layers": 4,
@@ -72,7 +73,7 @@ def test_full_path_on_a_tiny_random_qwen(tokenizers):
                    "rope_parameters": {**config.rope_parameters, "mrope_section": [2, 1, 1]}})
     torch.manual_seed(0)
     tok = tokenizers["qwen3.5-2b"]
-    m = wrap("tiny", "tiny", "none", AutoModelForCausalLM.from_config(config, dtype=torch.float32), tok)
+    m = wrap("tiny", "tiny", "none", AutoModelForCausalLM.from_config(config, dtype=dtype), tok)
     assert m.n_layers == 4 and set(config.layer_types) == {"linear_attention", "full_attention"}
 
     prompt = build_prompt(tok, SCHEMA, "How many singers are there?", thinking=False)
@@ -88,5 +89,5 @@ def test_full_path_on_a_tiny_random_qwen(tokenizers):
     a, b = read(m, ids, positions, cand, [LogitLens(), identity])
     np.testing.assert_allclose(a.logits, b.logits, atol=1e-5)  # J = identity is the logit lens
     with torch.no_grad():
-        want = m.hf(torch.tensor([ids])).logits[0, positions].log_softmax(-1)[:, list(cand.token_ids)]
-    np.testing.assert_allclose(a.logprobs[-1], want, atol=1e-3)
+        want = m.hf(torch.tensor([ids])).logits[0, positions].float().log_softmax(-1)[:, list(cand.token_ids)]
+    np.testing.assert_allclose(a.logprobs[-1], want, atol=tolerance)

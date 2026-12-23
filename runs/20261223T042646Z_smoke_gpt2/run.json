@@ -1,0 +1,411 @@
+{
+  "name": "smoke_gpt2",
+  "started_utc": "20261223T042646Z",
+  "git": {
+    "commit": "99200f18445cbe147335f95defa14313edb6a90b",
+    "dirty": false
+  },
+  "python": "3.11.7",
+  "versions": {
+    "torch": "2.16.0+cpu",
+    "transformers": "5.27.1",
+    "pyarrow": "27.0.0",
+    "numpy": "2.4.6"
+  },
+  "config": {
+    "model": "openai-community/gpt2",
+    "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "lenses": [
+      "jlens",
+      "logit"
+    ],
+    "dtype": "torch.float32",
+    "device": "cpu",
+    "qid": "train-00000",
+    "seed": 42,
+    "generation": {
+      "greedy": true,
+      "thinking": false,
+      "max_new_tokens": 256,
+      "max_prompt_tokens": 8192
+    }
+  },
+  "results": {
+    "qid": "train-00000",
+    "db_id": "department_management",
+    "question": "How many heads of the departments are older than 56 ?",
+    "gold_sql": "SELECT count(*) FROM head WHERE age  >  56",
+    "generated_sql": "The number of heads of the departments is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense has been in existence since the end of World War II is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense has been in existence since the end of World War II is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense has been in existence since the end of World War II is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense has been in existence since the end of World War II is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense",
+    "raw_output": " The number of heads of the departments is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense has been in existence since the end of World War II is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense has been in existence since the end of World War II is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense has been in existence since the end of World War II is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense has been in existence since the end of World War II is 56.\n\nQuestion: How many years do you think the Department of Defense has been in existence since the end of World War II ?\n\nSQL: The number of years the Department of Defense",
+    "finished": false,
+    "prompt_tokens": 239,
+    "new_tokens": 256,
+    "columns": 13,
+    "candidate_tokens": 40,
+    "layers": 12,
+    "positions_read": 14,
+    "template_positions": 3,
+    "time_warm": {
+      "generate_s": 6.65,
+      "readout_s": 0.7
+    },
+    "time_first": {
+      "generate_s": 6.77,
+      "readout_s": 0.7
+    },
+    "peak_gpu_gb": null,
+    "score_file_kb": {
+      "jlens": 39.2,
+      "logit": 38.7
+    },
+    "top5_before_sql": {
+      "jlens/A": [
+        [
+          "department.Creation",
+          "management.temporary_acting",
+          "head.name",
+          "department.Name",
+          "department.Ranking"
+        ],
+        [
+          "department.Creation",
+          "head.name",
+          "management.temporary_acting",
+          "head.born_state",
+          "head.head_ID"
+        ],
+        [
+          "department.Creation",
+          "department.Name",
+          "head.name",
+          "head.head_ID",
+          "management.head_ID"
+        ],
+        [
+          "department.Creation",
+          "head.name",
+          "department.Name",
+          "department.Ranking",
+          "head.age"
+        ],
+        [
+          "department.Creation",
+          "department.Name",
+          "department.Ranking",
+          "head.name",
+          "head.age"
+        ],
+        [
+          "department.Creation",
+          "department.Name",
+          "head.name",
+          "department.Ranking",
+          "head.head_ID"
+        ],
+        [
+          "department.Name",
+          "department.Creation",
+          "head.name",
+          "department.Ranking",
+          "department.Budget_in_Billions"
+        ],
+        [
+          "department.Name",
+          "department.Creation",
+          "head.name",
+          "department.Ranking",
+          "department.Budget_in_Billions"
+        ],
+        [
+          "department.Ranking",
+          "department.Name",
+          "department.Creation",
+          "department.Department_ID",
+          "head.name"
+        ],
+        [
+          "department.Ranking",
+          "department.Name",
+          "department.Creation",
+          "department.Department_ID",
+          "head.age"
+        ],
+        [
+          "department.Name",
+          "department.Ranking",
+          "department.Creation",
+          "head.age",
+          "department.Department_ID"
+        ],
+        [
+          "head.age",
+          "department.Name",
+          "head.name",
+          "department.Department_ID",
+          "management.department_ID"
+        ]
+      ],
+      "jlens/B": [
+        [
+          "department.Creation",
+          "head.name",
+          "management.temporary_acting",
+          "department.Name",
+          "department.Ranking"
+        ],
+        [
+          "management.temporary_acting",
+          "department.Creation",
+          "head.name",
+          "management.head_ID",
+          "management.department_ID"
+        ],
+        [
+          "department.Creation",
+          "management.head_ID",
+          "management.department_ID",
+          "management.temporary_acting",
+          "head.name"
+        ],
+        [
+          "department.Creation",
+          "head.name",
+          "management.head_ID",
+          "management.department_ID",
+          "head.age"
+        ],
+        [
+          "head.name",
+          "department.Creation",
+          "department.Name",
+          "head.age",
+          "management.head_ID"
+        ],
+        [
+          "department.Creation",
+          "department.Name",
+          "head.name",
+          "department.Ranking",
+          "management.head_ID"
+        ],
+        [
+          "department.Name",
+          "department.Creation",
+          "head.name",
+          "management.head_ID",
+          "management.temporary_acting"
+        ],
+        [
+          "department.Name",
+          "department.Creation",
+          "head.name",
+          "management.head_ID",
+          "head.head_ID"
+        ],
+        [
+          "department.Ranking",
+          "department.Name",
+          "department.Creation",
+          "management.head_ID",
+          "management.department_ID"
+        ],
+        [
+          "department.Ranking",
+          "department.Name",
+          "department.Creation",
+          "department.Department_ID",
+          "department.Num_Employees"
+        ],
+        [
+          "department.Name",
+          "department.Ranking",
+          "department.Creation",
+          "department.Department_ID",
+          "department.Num_Employees"
+        ],
+        [
+          "department.Name",
+          "head.age",
+          "department.Department_ID",
+          "head.name",
+          "department.Creation"
+        ]
+      ],
+      "logit/A": [
+        [
+          "department.Name",
+          "department.Department_ID",
+          "head.name",
+          "head.head_ID",
+          "management.head_ID"
+        ],
+        [
+          "department.Name",
+          "head.name",
+          "head.head_ID",
+          "management.head_ID",
+          "department.Department_ID"
+        ],
+        [
+          "department.Name",
+          "department.Department_ID",
+          "head.head_ID",
+          "management.head_ID",
+          "head.born_state"
+        ],
+        [
+          "department.Name",
+          "department.Department_ID",
+          "head.born_state",
+          "head.head_ID",
+          "management.head_ID"
+        ],
+        [
+          "department.Name",
+          "department.Department_ID",
+          "head.head_ID",
+          "management.head_ID",
+          "department.Budget_in_Billions"
+        ],
+        [
+          "department.Name",
+          "department.Creation",
+          "department.Department_ID",
+          "head.head_ID",
+          "management.head_ID"
+        ],
+        [
+          "department.Name",
+          "department.Department_ID",
+          "department.Creation",
+          "department.Budget_in_Billions",
+          "head.head_ID"
+        ],
+        [
+          "department.Name",
+          "department.Creation",
+          "department.Department_ID",
+          "department.Budget_in_Billions",
+          "head.head_ID"
+        ],
+        [
+          "department.Name",
+          "department.Ranking",
+          "department.Creation",
+          "department.Department_ID",
+          "department.Budget_in_Billions"
+        ],
+        [
+          "department.Name",
+          "department.Ranking",
+          "department.Department_ID",
+          "head.age",
+          "department.Creation"
+        ],
+        [
+          "department.Name",
+          "head.age",
+          "department.Ranking",
+          "department.Department_ID",
+          "management.department_ID"
+        ],
+        [
+          "head.age",
+          "department.Name",
+          "head.name",
+          "department.Department_ID",
+          "management.department_ID"
+        ]
+      ],
+      "logit/B": [
+        [
+          "department.Name",
+          "head.name",
+          "head.head_ID",
+          "head.born_state",
+          "department.Department_ID"
+        ],
+        [
+          "head.name",
+          "department.Name",
+          "head.head_ID",
+          "head.born_state",
+          "department.Department_ID"
+        ],
+        [
+          "department.Name",
+          "head.head_ID",
+          "head.born_state",
+          "head.name",
+          "department.Department_ID"
+        ],
+        [
+          "department.Name",
+          "department.Department_ID",
+          "head.born_state",
+          "head.head_ID",
+          "head.name"
+        ],
+        [
+          "department.Name",
+          "head.head_ID",
+          "head.born_state",
+          "head.name",
+          "management.head_ID"
+        ],
+        [
+          "department.Name",
+          "head.head_ID",
+          "head.name",
+          "head.born_state",
+          "department.Creation"
+        ],
+        [
+          "department.Name",
+          "head.head_ID",
+          "head.born_state",
+          "head.name",
+          "management.head_ID"
+        ],
+        [
+          "department.Name",
+          "head.head_ID",
+          "department.Creation",
+          "head.name",
+          "head.born_state"
+        ],
+        [
+          "department.Name",
+          "department.Ranking",
+          "department.Creation",
+          "management.head_ID",
+          "head.head_ID"
+        ],
+        [
+          "department.Name",
+          "department.Ranking",
+          "department.Department_ID",
+          "head.age",
+          "department.Creation"
+        ],
+        [
+          "department.Name",
+          "department.Ranking",
+          "department.Department_ID",
+          "department.Creation",
+          "head.age"
+        ],
+        [
+          "department.Name",
+          "head.age",
+          "department.Department_ID",
+          "head.name",
+          "department.Creation"
+        ]
+      ]
+    },
+    "thinking": {
+      "supported": false
+    }
+  }
+}
