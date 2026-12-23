@@ -5,6 +5,7 @@ import zipfile
 from dataclasses import dataclass
 
 from jlsql.config import ROOT
+from jlsql.hardness import hardness
 
 SPIDER = ROOT / "data/spider"
 MANIFEST = ROOT / "configs/split_manifest.json"
@@ -21,6 +22,7 @@ class Question:
     db_id: str
     question: str
     gold_sql: str
+    hardness: str | None = None  # Spider's official level
 
 
 @dataclass(frozen=True)
@@ -62,7 +64,8 @@ def load_split(split: str, *, final_test: bool = False) -> list[Question]:
 
 
 def _question(source: str, i: int, row: dict) -> Question:
-    return Question(f"{source}-{i:05d}", row["db_id"], row["question"], row["query"])
+    return Question(f"{source}-{i:05d}", row["db_id"], row["question"], row["query"],
+                    hardness(row["sql"]) if "sql" in row else None)
 
 
 def load_schemas() -> dict[str, Schema]:
