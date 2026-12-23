@@ -7,7 +7,7 @@ before the column is written, and whether the signal is **causal**. The main ins
 [Jacobian lens](https://github.com/anthropics/jacobian-lens), which turns a model's activations at any layer into
 the tokens it is leaning towards. The full spec and decision log are in [docs/DESIGN.md](docs/DESIGN.md).
 
-**Status:** setup only. There are no results yet. The next step is a pilot with a go/no-go rule fixed in advance.
+**Status:** the pilot code is built and tested, but the pilot hasn't run, so there are no results yet. Its go/no-go rule was fixed in advance.
 
 ## Set up
 
@@ -28,15 +28,15 @@ python scripts/prepare_spider.py  # checks the hash, unpacks the train questions
 pytest                            # first run downloads gpt2 (about 550 MB)
 ```
 
-The GPU check runs on free Colab: [notebooks/00_setup_check.ipynb](notebooks/00_setup_check.ipynb).
+The GPU work runs on free Colab: first [00_setup_check.ipynb](notebooks/00_setup_check.ipynb), then [01_pilot.ipynb](notebooks/01_pilot.ipynb).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/jlsql/` | prompt builder, generator, lenses, readout engine, split loader, score store |
+| `src/jlsql/` | prompt builder, generator, lenses, readout engine, split loader, score store; SQL runner, labeler and pilot analysis |
 | `configs/pinned.yaml` | model revisions, lens files and hashes, seed |
-| `configs/split_manifest.json` | build, tune and pilot questions (indices only) |
+| `configs/split_manifest.json` | build, tune and pilot questions (indices only), and the two pilot halves |
 | `requirements.lock` | exact library versions the local tests ran with |
 | `runs/` | one folder per run: config, commit and results in `run.json`; scores are not committed |
 

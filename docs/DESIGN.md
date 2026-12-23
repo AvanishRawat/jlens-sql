@@ -247,6 +247,12 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-22 | Pilot warning score: for each column a query writes, the best rival column's score minus its own, read just before the SQL starts; the query's score is the largest gap | Needs no labels, and names both the suspect column and the alternative | — |
+| 2026-12-22 | Pilot halves split by database, fixed in the split manifest before any query is generated | Rephrased questions would otherwise leak from the config half into the test half | Split by question |
+| 2026-12-22 | Correct pilot cases are matched to the wrong ones on Spider difficulty | Otherwise the AUC may only be detecting hard questions | Random correct cases |
+| 2026-12-22 | Results are compared ignoring row order unless gold uses `ORDER BY` | Usual practice for Spider | Always comparing row order |
+| 2026-12-22 | Column spelling: compare space only and all three combined on the config half | Settles it without touching the test half | Fixing one in advance |
+| 2026-12-22 | Build the pilot code before the Colab setup check has run | Saves a day; run settings can still change in the notebook | Waiting for the setup check |
 | 2026-12-22 | Score three spellings of each column: after a space, a dot and an opening bracket (`" name"`, `".name"`, `"(name"`). Table names use the space spelling | Qwen merges the character before a name into its first token, so each spelling is a different token | Scoring the bare `name`, which rarely appears in SQL |
 | 2026-12-22 | Commit locally on a branch; Avi reviews and pushes. Public repo, with private details kept out of the public design doc | Avi reviews everything before it is public | Claude pushing directly |
 | 2026-12-22 | Provisional prompt: `CREATE TABLE` schema first, question last, SQL-only output | The model reads left to right, so only tokens after the question can reflect it. The final format is chosen on build | Question first |
@@ -283,11 +289,21 @@ The first group must be answered before the pilot runs, because the pilot's thre
 
 All settled by Avi on 2026-12-22; see the decision log. Multi-token methods compared in the pilot: average over tokens, and table + column scored together.
 
+**To confirm before the pilot runs** (*proposed:* how the pilot code reads the rules where they leave room):
+
+- [ ] A "rival" column is any schema column the query doesn't use.
+- [ ] The model's last layer can't be chosen, because there the readout is the model's own output, not a lens. It is reported for comparison.
+- [ ] Table separation is judged on the test half's correct queries, where the written table and the gold table agree.
+- [ ] The better model is the one with the higher config-half AUC, so choosing it can't borrow luck from the test half.
+- [ ] Queries that fail to run are labelled *invalid*, not wrong-column, since the study is about queries that run.
+- [ ] A correct case must name at least one column, and gold must return at least one row.
+- [ ] The order of output columns is ignored when comparing results, as in Spider's official evaluator.
+- [ ] Thinking mode: accuracy only, on the first 100 pilot questions, up to 2,048 tokens each.
+
 **During or after the pilot:**
 
 - [ ] Thinking mode on or off.
 - [ ] Which lens wins: J-lens, J++, R-lens or logit lens.
-- [ ] Column spelling for the readout: space only vs. all three combined (*proposed:* compare on the config half of the pilot).
 - [ ] Self-consistency K, set from cost vs. benefit on the tune split.
 - [ ] Demo framework and look: a static page, Streamlit or Gradio.
 - [ ] Project name.
