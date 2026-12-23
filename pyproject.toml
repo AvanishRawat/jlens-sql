@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jlsql"
+version = "0.1.0"
+description = "Do a text-to-SQL model's readable internals warn about a wrong column before it is written?"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+    "torch>=2.6",
+    "transformers>=5.17",   # exact versions used are in requirements.lock and each run log
+    "accelerate",           # loads weights straight onto the GPU, not through CPU RAM
+    "huggingface_hub",
+    "numpy",
+    "pyarrow",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pre-commit",
+    "detect-secrets==1.5.0",
+    "nbformat",
+    # Reference implementation: our readout is tested against it.
+    "jlens @ git+https://github.com/anthropics/jacobian-lens@581d398613e5602a5af361e1c34d3a92ea82ba8e",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["gpt2: downloads gpt2 (about 550 MB) and its lens (13 MB) the first time"]

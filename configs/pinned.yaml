@@ -1,0 +1,53 @@
+# Everything a run depends on. Change a value here only with a decision-log entry.
+seed: 42
+
+models:
+  gpt2:                       # tiny CPU stand-in for tests, not part of the study
+    id: openai-community/gpt2
+    revision: 607a30d783dfa663caf39e06633721c8d4cfcd7e
+  qwen3.5-4b:
+    id: Qwen/Qwen3.5-4B
+    revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+  qwen3.5-2b:
+    id: Qwen/Qwen3.5-2B
+    revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+
+lens_repo:
+  id: neuronpedia/jacobian-lens
+  revision: 725c0b375bb3b5a8b3a2883744c59ab34bd7145a
+
+# model_id is checked against the hf_model_name in the config.yaml beside each lens file.
+# The logit lens needs no file. Default lens for each model: jlens.
+lenses:
+  gpt2:
+    jlens:
+      file: gpt2-small/jlens/Salesforce-wikitext/gpt2_jacobian_lens.pt
+      sha256: d1800a1335ada089ef2e1ec0e4bd4d5bd61e6011eacc31f8618fdb3d10aae762
+  qwen3.5-4b:
+    jlens:                    # 417-prompt fit, same recipe as the 2B's
+      file: qwen3.5-4b/jlens/Salesforce-wikitext/Qwen3.5-4B_jacobian_lens.pt
+      sha256: c2e20eb414caf67da4c271fb9be52c5b84cb0af5c3c42ff93b88b55f7e67b154
+    jpp:                      # 64 prompts; secondary analysis only
+      file: qwen3.5-4b/jpp/Salesforce-wikitext/Qwen3.5-4B_jpp_lens.pt
+      sha256: cf0168a259a095e188b7ba17cdafceb8c92c04893a1469922a6d2a9093c1d7d7
+    rlens:                    # 64 prompts; secondary analysis only
+      file: qwen3.5-4b/rlens/Salesforce-wikitext/Qwen3.5-4B_rlens.pt
+      sha256: 843b3723b752a0345b90c46fe0f9faea4be20eefb132da198d49bc3632fa46a9
+  qwen3.5-2b:
+    jlens:                    # 283-prompt fit
+      file: qwen3.5-2b/jlens/Salesforce-wikitext/Qwen3.5-2B_jacobian_lens.pt
+      sha256: 69e02a9794c340da7a69cfaa1638c0267192f25a64e7f4fa23f3021e72393c82
+    jpp:                      # 96 prompts; exists, but not used to choose the model
+      file: qwen3.5-2b/jpp/Salesforce-wikitext/Qwen3.5-2B_jpp_lens.pt
+      sha256: fbaa6ecd00a718370a658f4778c23b647a4b295ffc3f4a4836e5850784b1a649
+
+spider:                       # CC BY-SA 4.0, https://yale-lily.github.io/spider
+  source: https://drive.google.com/file/d/1403EGqzIDoHMdQF4c9Bkyl7dZLZ5Wt6J/view
+  zip_sha256: 00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b
+  train_spider_sha256: c43d0d72e59e1a9e1a60837da9bf70d5a6277226bdb7f634d544f380646f527a
+
+generation:
+  greedy: true
+  thinking: false             # always passed explicitly: the 4B defaults to on, the 2B to off
+  max_new_tokens: 256
+  max_prompt_tokens: 8192     # longer prompts raise an error; nothing is cut silently
