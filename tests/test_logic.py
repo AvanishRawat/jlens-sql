@@ -68,6 +68,9 @@ def test_lens_check_fails_on_a_mismatch(files):
     ("```sql\nSELECT a\nFROM t;\n```", False, "SELECT a\nFROM t"),
     ("hmm SELECT 2\n</think>\n\nSELECT 1", True, "SELECT 1"),
     ("still thinking about SELECT", True, ""),
+    ("SELECT a FROM t;\n\nThis query lists a.", False, "SELECT a FROM t"),
+    ("SELECT a FROM t WHERE b = 'x;y' AND c = \"p;q\"; Done", False, "SELECT a FROM t WHERE b = 'x;y' AND c = \"p;q\""),
+    ("SELECT a FROM t WHERE b = 'it", False, "SELECT a FROM t WHERE b = 'it"),
     ("", False, ""),
 ])
 def test_extract_sql(text, thinking, sql):
@@ -84,3 +87,10 @@ def test_schema_text():
         'CREATE TABLE singer (\n  id number,\n  "full name" text,\n  PRIMARY KEY (id)\n);\n\n'
         "CREATE TABLE concert (\n  singer_id number,\n  FOREIGN KEY (singer_id) REFERENCES singer(id)\n);"
     )
+
+
+def test_combined_spelling_adds_probabilities():
+    cand = Candidates(("t.name",), {"space": ((1,),), "dot": ((2,),), "paren": ((3,),)}, ((4,),), (1, 2, 3, 4))
+    p = np.array([[[0.2, 0.1, 0.05, 0.3]]], dtype=np.float32)
+    s = Scores("jlens", (0,), cand.token_ids, np.log(p), np.zeros((1, 1), dtype=np.float32))
+    np.testing.assert_allclose(column_scores(s, cand, "A", "combined"), np.log([[[0.35]]]), rtol=1e-5)

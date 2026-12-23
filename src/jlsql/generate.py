@@ -36,7 +36,8 @@ def extract_sql(text: str, *, thinking: bool) -> tuple[str, int | None]:
             return "", None  # still thinking when the token limit hit
         start = end + len("</think>")
     start += re.match(r"\s*(```\w*\s*)?", text[start:]).end()
-    sql = text[start:].split("```")[0].strip().rstrip(";").strip()
+    # Stop at a closing fence or the first semicolon outside quotes: some replies add an explanation.
+    sql = re.match(r"""(?:'[^']*'|"[^"]*"|(?!```)[^;])*""", text[start:]).group().strip()
     return (sql, start) if sql else ("", None)
 
 

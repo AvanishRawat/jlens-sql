@@ -43,14 +43,20 @@ def wrap(key: str, model_id: str, revision: str, hf: nn.Module, tokenizer) -> Lo
     )
 
 
+def load_tokenizer(key: str):
+    from transformers import AutoTokenizer
+
+    pin = load_pinned()["models"][key]
+    return AutoTokenizer.from_pretrained(pin["id"], revision=pin["revision"])
+
+
 def load_model(key: str, *, device: str = "cpu") -> LoadedModel:
     """fp16 on the GPU (a T4 has no bf16), fp32 on the CPU."""
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM
 
     pin = load_pinned()["models"][key]
     dtype = torch.float16 if device.startswith("cuda") else torch.float32
-    tokenizer = AutoTokenizer.from_pretrained(pin["id"], revision=pin["revision"])
     hf = AutoModelForCausalLM.from_pretrained(
         pin["id"], revision=pin["revision"], dtype=dtype, device_map={"": device}
     )
-    return wrap(key, pin["id"], pin["revision"], hf, tokenizer)
+    return wrap(key, pin["id"], pin["revision"], hf, load_tokenizer(key))

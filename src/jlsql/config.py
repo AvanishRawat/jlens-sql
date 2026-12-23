@@ -40,6 +40,28 @@ def new_run(name: str, config: dict) -> Path:
     return run_dir
 
 
+def open_run(name: str, config: dict, root: Path | None = None) -> Path:
+    """Open a run that may take several Colab sessions: create it, or continue it.
+
+    Refuses to continue with a different config, so one run can't mix settings. Every session
+    is logged with its own commit and library versions.
+    """
+    run_dir = Path(root or ROOT / "runs") / name
+    path = run_dir / "run.json"
+    (run_dir / "scores").mkdir(parents=True, exist_ok=True)
+    info = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"name": name, "config": config, "sessions": []}
+    if info["config"] != json.loads(json.dumps(config)):
+        raise ValueError(f"{run_dir} was started with a different config; use a new run name")
+    info["sessions"].append({
+        "started_utc": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
+        "git": git_state(),
+        "python": platform.python_version(),
+        "versions": {p: version(p) for p in ("torch", "transformers", "pyarrow", "numpy")},
+    })
+    path.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    return run_dir
+
+
 def log_result(run_dir: Path, results: dict) -> None:
     path = run_dir / "run.json"
     info = json.loads(path.read_text(encoding="utf-8"))

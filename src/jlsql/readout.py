@@ -101,6 +101,7 @@ def column_scores(scores: Scores, cand: Candidates, method: str, form: str) -> n
 
     A: mean over the column name's tokens. singer.name and concert.name always tie.
     B: A + mean over the table name's tokens, equal weight, which can tell them apart.
+    form is one spelling, or "combined": the probabilities of the three spellings added up.
     """
     if method not in ("A", "B"):
         raise ValueError(f"unknown multi-token method {method!r}")
@@ -110,5 +111,8 @@ def column_scores(scores: Scores, cand: Candidates, method: str, form: str) -> n
     def mean_over(token_lists):
         return np.stack([logprobs[..., [index[t] for t in toks]].mean(-1) for toks in token_lists], axis=-1)
 
-    result = mean_over(cand.column_tokens[form])
+    if form == "combined":
+        result = np.logaddexp.reduce([mean_over(cand.column_tokens[f]) for f in FORMS])
+    else:
+        result = mean_over(cand.column_tokens[form])
     return result if method == "A" else result + mean_over(cand.table_tokens)
