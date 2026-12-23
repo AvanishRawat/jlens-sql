@@ -31,6 +31,16 @@ def make_manifest(db_ids: list[str], source_sha256: str) -> dict:
     tune = [i for i, db in enumerate(db_ids) if db not in build_dbs]
     # Kept in random order: the pilot works through the pool from the start.
     pilot = random.Random(SEED + 1).sample(build, PILOT_POOL)
+    # Pilot halves, also by whole database: the readout's configuration is chosen on one half
+    # and tested on the other. Fixed here, before any query is generated.
+    pilot_counts = Counter(db_ids[i] for i in pilot)
+    pilot_dbs = sorted(pilot_counts)
+    random.Random(SEED + 2).shuffle(pilot_dbs)
+    halves, sizes = ([], []), [0, 0]
+    for db in sorted(pilot_dbs, key=lambda d: -pilot_counts[d]):  # largest first keeps them even
+        k = sizes.index(min(sizes))
+        halves[k].append(db)
+        sizes[k] += pilot_counts[db]
     return {
         "source": "spider_data/train_spider.json",
         "source_sha256": source_sha256,
@@ -42,6 +52,8 @@ def make_manifest(db_ids: list[str], source_sha256: str) -> dict:
         "build": build,
         "tune": tune,
         "pilot_pool": pilot,
+        "pilot_config_dbs": sorted(halves[0]),
+        "pilot_test_dbs": sorted(halves[1]),
     }
 
 
@@ -51,4 +63,4 @@ if __name__ == "__main__":
     text = json.dumps({k: v for k, v in m.items()}, separators=(",", ":"))
     text = text.replace('],"', '],\n"').replace(',"build_dbs"', ',\n"build_dbs"')
     (ROOT / "configs/split_manifest.json").write_text(text + "\n", encoding="utf-8", newline="\n")
-    print({k: len(m[k]) for k in ("build_dbs", "tune_dbs", "build", "tune", "pilot_pool")})
+    print({k: len(m[k]) for k in ("build_dbs", "tune_dbs", "build", "tune", "pilot_pool", "pilot_config_dbs", "pilot_test_dbs")})
