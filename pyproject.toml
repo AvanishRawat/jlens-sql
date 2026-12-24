@@ -17,6 +17,7 @@ dependencies = [
     "numpy",
     "pyarrow",
     "pyyaml",
+    "sqlglot",              # SQL parser, for the label rule
 ]
 
 [project.optional-dependencies]
