@@ -7,7 +7,7 @@ before the column is written, and whether the signal is **causal**. The main ins
 [Jacobian lens](https://github.com/anthropics/jacobian-lens), which turns a model's activations at any layer into
 the tokens it is leaning towards. The full spec and decision log are in [docs/DESIGN.md](docs/DESIGN.md).
 
-**Status:** the pilot code is built and tested, but the pilot hasn't run, so there are no results yet. Its go/no-go rule was fixed in advance.
+**Status:** the pilot code is built and tested, and a 20-question trial has run on Colab, but the pilot itself hasn't, so there are no results yet. Its go/no-go rule was fixed in advance.
 
 ## Set up
 
@@ -34,7 +34,7 @@ The GPU work runs on free Colab: first [00_setup_check.ipynb](notebooks/00_setup
 
 | Path | What it is |
 | --- | --- |
-| `src/jlsql/` | prompt builder, generator, lenses, readout engine, split loader, score store; SQL runner, labeler and pilot analysis |
+| `src/jlsql/` | prompt builder, generator, lenses, readout engine, split loader, score store; SQL runner, labeler (and `links.py`, its rule for joins) and pilot analysis |
 | `configs/pinned.yaml` | model revisions, lens files and hashes, seed |
 | `configs/split_manifest.json` | build, tune and pilot questions (indices only), and the two pilot halves |
 | `requirements.lock` | exact library versions the local tests ran with |

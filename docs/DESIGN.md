@@ -133,7 +133,11 @@ The readout engine is highlighted because it is the part under test. It sits beh
 | Tune | Spider train, a separate subset | Thresholds, the trained probe, the self-consistency K |
 | Test | Spider dev (1,034 questions) | Final numbers, run once |
 
-**Labels:** a query is *wrong-column* only if its execution result differs from gold **and** it uses a column the gold query doesn't. Each column also gets its own label. Equivalent queries, like COUNT(\*) vs COUNT(id) or a different valid join, are not counted as wrong.
+**Labels:** a query is *wrong-column* only if its execution result differs from gold **and** it uses a column the gold query doesn't, other than for a normal join or for counting rows. A normal join matches columns the database declares as linked or, where no link is declared between the two tables, columns with the same name (except `id` and `name`). A key that is shown, filtered, grouped or sorted on, or joined to a column it doesn't belong with, does count. Each column also gets its own label. Equivalent queries, like COUNT(\*) vs COUNT(id) or a different valid join, are not counted as wrong.
+
+**First rule, kept for comparison:** before 2026-12-24, any column the gold query doesn't use counted. In the 20-question trial that caught 7 of the 2B's queries, of which 5 were unneeded joins or an equivalent query. Every query keeps both labels, and the pilot reports the result under both.
+
+**Known gaps in the rule:** a query can use a wrong column and also be wrong for another reason, and selecting a key's twin from a joined table (`b.x` instead of `a.x` when `a.x = b.x`) counts as a wrong column although the values are equal. The blind hand-check measures how often this happens.
 
 **Expected positives:** at roughly 75% accuracy, about 250 of the 1,034 test questions are wrong, and only some of those are column errors. Plan for about 100–150 positives, which means wide confidence intervals. If that's too few, add BIRD's dev set as a second test set rather than tuning on test.
 
@@ -247,6 +251,9 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-24 | Wrong-column label ignores columns used only for a normal join or to count rows; the first rule's label is kept and reported too | In the trial, 5 of 7 wrong-column labels were unneeded joins or an equivalent query, so the pilot would have tested the wrong thing. Decided before any lens result was seen | Any extra column counts; ignoring key columns altogether, which would miss wrong ID columns |
+| 2026-12-24 | Pilot leaves out questions whose gold query has SELECT \* (53 of 5,048 in build) | Gold then uses every column of its tables, so a wrong column can't be recognised | Keeping them |
+| 2026-12-24 | Pilot writes all SQL first and counts wrong-column cases; if there are too few, more build questions are added, in a fixed order, before any internals are read. No questions can be added once a result exists | The trial suggests 800 questions may give fewer than 60 cases, above all for the 4B. Stopping on the case count can't favour the lens | Fixed 800 questions; adding questions after seeing a result |
 | 2026-12-22 | Pilot warning score: for each column a query writes, the best rival column's score minus its own, read just before the SQL starts; the query's score is the largest gap | Needs no labels, and names both the suspect column and the alternative | — |
 | 2026-12-22 | Pilot halves split by database, fixed in the split manifest before any query is generated | Rephrased questions would otherwise leak from the config half into the test half | Split by question |
 | 2026-12-22 | Correct pilot cases are matched to the wrong ones on Spider difficulty | Otherwise the AUC may only be detecting hard questions | Random correct cases |

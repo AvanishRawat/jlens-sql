@@ -1,0 +1,154 @@
+{
+  "name": "pilot_qwen3.5-2b",
+  "config": {
+    "model": "Qwen/Qwen3.5-2B",
+    "model_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "lenses": [
+      "jlens",
+      "logit"
+    ],
+    "seed": 42,
+    "generation": {
+      "greedy": true,
+      "thinking": false,
+      "max_new_tokens": 256,
+      "max_prompt_tokens": 8192
+    }
+  },
+  "sessions": [
+    {
+      "started_utc": "20261224T221944Z",
+      "git": {
+        "commit": "f028f4b0466733ac0a233a92690558f8ecc39ede",
+        "dirty": false
+      },
+      "python": "3.13.18",
+      "versions": {
+        "torch": "2.14.1+cu130",
+        "transformers": "5.27.1",
+        "pyarrow": "23.0.1",
+        "numpy": "2.4.6"
+      }
+    }
+  ],
+  "results": {
+    "note": "20-question trial on Colab for speed and label checks. The 2B's internals were read but never analysed; its scores were not kept.",
+    "questions": 20,
+    "labels_rule1": {
+      "correct": 9,
+      "wrong_column": 7,
+      "other_wrong": 3,
+      "invalid": 1
+    },
+    "labels_rule2": {
+      "correct": 9,
+      "wrong_column": 2,
+      "other_wrong": 8,
+      "invalid": 1
+    },
+    "seconds_first_question": 142.73,
+    "seconds_mean_after_first": 2.77,
+    "per_question": [
+      {
+        "qid": "train-00597",
+        "rule1": "correct",
+        "rule2": "correct"
+      },
+      {
+        "qid": "train-03497",
+        "rule1": "wrong_column",
+        "rule2": "wrong_column"
+      },
+      {
+        "qid": "train-01968",
+        "rule1": "correct",
+        "rule2": "correct"
+      },
+      {
+        "qid": "train-05274",
+        "rule1": "wrong_column",
+        "rule2": "other_wrong"
+      },
+      {
+        "qid": "train-04330",
+        "rule1": "wrong_column",
+        "rule2": "other_wrong"
+      },
+      {
+        "qid": "train-01158",
+        "rule1": "wrong_column",
+        "rule2": "wrong_column"
+      },
+      {
+        "qid": "train-05197",
+        "rule1": "correct",
+        "rule2": "correct"
+      },
+      {
+        "qid": "train-06857",
+        "rule1": "wrong_column",
+        "rule2": "other_wrong"
+      },
+      {
+        "qid": "train-05659",
+        "rule1": "wrong_column",
+        "rule2": "other_wrong"
+      },
+      {
+        "qid": "train-06940",
+        "rule1": "correct",
+        "rule2": "correct"
+      },
+      {
+        "qid": "train-00300",
+        "rule1": "correct",
+        "rule2": "correct"
+      },
+      {
+        "qid": "train-05789",
+        "rule1": "correct",
+        "rule2": "correct"
+      },
+      {
+        "qid": "train-04945",
+        "rule1": "other_wrong",
+        "rule2": "other_wrong"
+      },
+      {
+        "qid": "train-06587",
+        "rule1": "wrong_column",
+        "rule2": "other_wrong"
+      },
+      {
+        "qid": "train-04350",
+        "rule1": "other_wrong",
+        "rule2": "other_wrong"
+      },
+      {
+        "qid": "train-06146",
+        "rule1": "correct",
+        "rule2": "correct"
+      },
+      {
+        "qid": "train-04958",
+        "rule1": "invalid",
+        "rule2": "invalid"
+      },
+      {
+        "qid": "train-04527",
+        "rule1": "correct",
+        "rule2": "correct"
+      },
+      {
+        "qid": "train-02401",
+        "rule1": "other_wrong",
+        "rule2": "other_wrong"
+      },
+      {
+        "qid": "train-00754",
+        "rule1": "correct",
+        "rule2": "correct"
+      }
+    ]
+  }
+}
