@@ -44,6 +44,14 @@ def load_records(run_dir: Path) -> list[dict]:
     return records
 
 
+def report_speed(n: int, total: int, verb: str, start: float, last: float) -> None:
+    """Print progress. The first few are shown one by one, because the first is much slower."""
+    if n <= 3 or n % 10 == 0 or n == total:
+        average = (time.time() - start) / n
+        print(f"  {n}/{total} {verb}, last one {last:.1f} s, average {average:.1f} s, "
+              f"about {average * (total - n) / 60:.0f} min left", flush=True)
+
+
 def generate_stage(m: LoadedModel, run_dir: Path, *, thinking: bool = False, limit: int | None = None,
                    max_new_tokens: int | None = None, questions: list[Question] | None = None) -> list[dict]:
     """Greedy SQL for the pilot pool, in its fixed order, each query labelled against gold."""
@@ -72,9 +80,7 @@ def generate_stage(m: LoadedModel, run_dir: Path, *, thinking: bool = False, lim
         }
         with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
-        if n % 25 == 0 or n == len(todo):
-            left = (time.time() - start) / n * (len(todo) - n) / 60
-            print(f"  {n}/{len(todo)} done, about {left:.0f} min left", flush=True)
+        report_speed(n, len(todo), "written", start, time.time() - t)
     records = load_records(run_dir)
     print("labels:", dict(Counter(r["label"] for r in records)))
     return records
@@ -140,6 +146,7 @@ def readout_stage(m: LoadedModel, run_dir: Path, cases: list[dict], lenses: list
     print(f"{len(cases)} cases, {len(cases) - len(todo)} already read")
     start = time.time()
     for n, r in enumerate(todo, 1):
+        t = time.time()
         schema = schemas[r["db_id"]]
         prompt = build_prompt(m.tokenizer, schema, r["question"], thinking=r["thinking"])
         prompt_ids, offsets = encode(m.tokenizer, prompt.text, cfg["max_prompt_tokens"])
@@ -160,9 +167,7 @@ def readout_stage(m: LoadedModel, run_dir: Path, cases: list[dict], lenses: list
         }
         for scores in read(m, ids, positions, cand, lenses):
             save_scores(run_dir, r["qid"], scores, meta)
-        if n % 10 == 0 or n == len(todo):
-            left = (time.time() - start) / n * (len(todo) - n) / 60
-            print(f"  {n}/{len(todo)} read, about {left:.0f} min left", flush=True)
+        report_speed(n, len(todo), "read", start, time.time() - t)
 
 
 # --- whole runs, used by notebooks/01_pilot.ipynb --------------------------------------------
