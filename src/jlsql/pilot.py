@@ -1,5 +1,8 @@
 """The pilot's GPU stages: write and label SQL, pick cases, read the internals.
 
+Writing and reading are separate steps. After writing, only the number of wrong-column cases is
+known; if there are too few, more questions are added before anyone sees whether the lens works.
+
 Every question is saved as soon as it is done, so after a Colab disconnect the same call
 continues where it stopped. The analysis (jlsql.analysis) then needs no GPU.
 """
@@ -16,8 +19,9 @@ from jlsql.config import load_pinned, open_run
 from jlsql.data import MANIFEST, Question, load_schemas, load_split
 from jlsql.generate import encode, generate_sql
 from jlsql.hardness import LEVELS
-from jlsql.labeler import label_query
+from jlsql.labeler import RULE, label_query
 from jlsql.lens import Lens
+from jlsql.links import has_star
 from jlsql.models import LoadedModel
 from jlsql.prompt import build_prompt
 from jlsql.readout import make_candidates, read
@@ -29,6 +33,16 @@ from jlsql.store import is_done, save_scores
 def pilot_half(db_id: str) -> str:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     return "config" if db_id in manifest["pilot_config_dbs"] else "test"
+
+
+def pilot_questions(n: int | None = None) -> list[Question]:
+    """The first n pilot questions: the pool, then the rest of build, both in a fixed order.
+
+    Leaves out questions whose gold query has SELECT *: it uses every column of its tables, so
+    a wrong column there can't be recognised.
+    """
+    everything = load_split("pilot_pool") + load_split("pilot_extra")
+    return [q for q in everything if not has_star(q.gold_sql)][:n]
 
 
 def load_records(run_dir: Path) -> list[dict]:
@@ -46,7 +60,7 @@ def load_records(run_dir: Path) -> list[dict]:
 
 def report_speed(n: int, total: int, verb: str, start: float, last: float) -> None:
     """Print progress. The first few are shown one by one, because the first is much slower."""
-    if n <= 3 or n % 10 == 0 or n == total:
+    if n <= 3 or n % (10 if total <= 200 else 50) == 0 or n == total:
         average = (time.time() - start) / n
         print(f"  {n}/{total} {verb}, last one {last:.1f} s, average {average:.1f} s, "
               f"about {average * (total - n) / 60:.0f} min left", flush=True)
@@ -54,10 +68,10 @@ def report_speed(n: int, total: int, verb: str, start: float, last: float) -> No
 
 def generate_stage(m: LoadedModel, run_dir: Path, *, thinking: bool = False, limit: int | None = None,
                    max_new_tokens: int | None = None, questions: list[Question] | None = None) -> list[dict]:
-    """Greedy SQL for the pilot pool, in its fixed order, each query labelled against gold."""
+    """Greedy SQL for the pilot questions, in their fixed order, each query labelled against gold."""
     cfg = load_pinned()["generation"]
     schemas = load_schemas()
-    questions = (questions or load_split("pilot_pool"))[:limit]
+    questions = (questions or pilot_questions())[:limit]
     done = {r["qid"] for r in load_records(run_dir)}
     todo = [q for q in questions if q.qid not in done]
     print(f"{len(questions)} questions, {len(questions) - len(todo)} already done")
@@ -81,9 +95,36 @@ def generate_stage(m: LoadedModel, run_dir: Path, *, thinking: bool = False, lim
         with open(path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
         report_speed(n, len(todo), "written", start, time.time() - t)
-    records = load_records(run_dir)
-    print("labels:", dict(Counter(r["label"] for r in records)))
-    return records
+    wanted = {q.qid for q in questions}
+    return [r for r in load_records(run_dir) if r["qid"] in wanted]
+
+
+def label_counts(records: list[dict]) -> dict:
+    return {
+        "questions": len(records), **Counter(r["label"] for r in records),
+        "crashed on a column that doesn't exist": sum("no such column" in r["error"] for r in records),
+        "wrong_column under rule 1": sum(r["label_rule1"] == "wrong_column" for r in records),
+    }
+
+
+def print_case_count(key: str, records: list[dict], target_per_half: int = 30) -> None:
+    """How many wrong-column cases there are, and roughly how many questions would be enough."""
+    print(f"\n{key} labels: " + ", ".join(f"{k} {v}" for k, v in label_counts(records).items()))
+    found = {h: sum(r["half"] == h and r["label"] == "wrong_column" for r in records) for h in ("config", "test")}
+    print(f"{key} wrong-column cases: config half {found['config']}, test half {found['test']} "
+          f"(target: at least {target_per_half} in each)")
+    fewest = min(found.values())
+    if fewest >= target_per_half:
+        print(f"{key}: enough cases for the reading step")
+    elif fewest:
+        print(f"{key}: at this rate about {round(len(records) * target_per_half / fewest, -2)} questions would be needed")
+    else:
+        print(f"{key}: a half has no cases yet, so the number needed can't be estimated")
+
+
+def under_rule1(records: list[dict]) -> list[dict]:
+    """The same records with the labels the first, looser rule gives."""
+    return [{**r, "label": r["label_rule1"], "extra": r["extra_rule1"]} for r in records]
 
 
 def select_cases(records: list[dict]) -> list[dict]:
@@ -176,22 +217,49 @@ LENSES = {"qwen3.5-4b": ("jlens", "logit", "jpp", "rlens")}  # J++ and R-lens: s
 DEFAULT_LENSES = ("jlens", "logit")
 
 
-def run_model(key: str, root: Path, *, device: str = "cuda", limit: int | None = None) -> None:
-    """Both GPU stages for one model. Safe to call again after a disconnect."""
+def run_model(key: str, root: Path, step: str, questions: int, *, device: str = "cuda") -> None:
+    """One step for one model: "write" the SQL, or "read" the internals. Safe to call again
+    after a disconnect, and with more questions as long as no result has been computed."""
     from jlsql.lens import load_lens
     from jlsql.models import load_model
 
+    if step not in ("write", "read"):
+        raise ValueError(f'step must be "write" or "read", not {step!r}')
+    refuse_changes_after_results(Path(root), key, questions)
     pinned = load_pinned()
     lens_names = LENSES.get(key, DEFAULT_LENSES)
     config = {"model": pinned["models"][key]["id"], "model_revision": pinned["models"][key]["revision"],
-              "lenses": list(lens_names), "seed": pinned["seed"], "generation": pinned["generation"]}
+              "lenses": list(lens_names), "seed": pinned["seed"], "generation": pinned["generation"], "label_rule": RULE}
     run_dir = open_run(f"pilot_{key}", config, root)
+    chosen = pilot_questions(questions)
+    if step == "write":
+        done = {r["qid"] for r in load_records(run_dir)}
+        m = load_model(key, device=device) if any(q.qid not in done for q in chosen) else None
+        print_case_count(key, generate_stage(m, run_dir, questions=chosen))
+        return
+    wanted = {q.qid for q in chosen}
+    records = [r for r in load_records(run_dir) if r["qid"] in wanted]
+    if len(records) < len(chosen):
+        raise ValueError(f'{key}: only {len(records)} of {len(chosen)} questions have SQL; run the "write" step first')
+    print_case_count(key, records)
     m = load_model(key, device=device)
-    lenses = [load_lens(m, name) for name in lens_names]
-    records = generate_stage(m, run_dir, limit=limit)
-    cases = select_cases(records)
-    print("cases:", dict(Counter((r["half"], r["label"]) for r in cases)))
-    readout_stage(m, run_dir, cases, lenses)
+    readout_stage(m, run_dir, cases_to_read(records), [load_lens(m, name) for name in lens_names])
+
+
+def cases_to_read(records: list[dict]) -> list[dict]:
+    """The cases, plus those the first label rule would pick, so both can be reported."""
+    cases = {r["qid"]: r for r in select_cases(records) + select_cases(under_rule1(records))}
+    return [cases[q] for q in sorted(cases)]
+
+
+def refuse_changes_after_results(root: Path, key: str, questions: int) -> None:
+    """Adding questions after seeing the result would let us stop when it looks good."""
+    path = root / "pilot_report.json"
+    if path.exists():
+        used = json.loads(path.read_text(encoding="utf-8"))["labels"].get(key, {}).get("questions")
+        if used is not None and used != questions:
+            raise ValueError(f"the pilot result for {key} was already computed on {used} questions, "
+                             "so the number of questions can't change any more")
 
 
 def run_thinking_check(key: str, root: Path, *, device: str = "cuda", limit: int = 100, max_new_tokens: int = 2048) -> None:
@@ -213,23 +281,26 @@ def run_thinking_check(key: str, root: Path, *, device: str = "cuda", limit: int
             print(f"{key} thinking {name}: {right:.1%} correct on {len(rows)} questions, {seconds:.1f} s each, {cut} cut off")
 
 
-def analyse_runs(root: Path, keys: list[str]) -> dict:
+def analyse_runs(root: Path, keys: list[str], questions: int) -> dict:
     """Rebuild the cases from disk, analyse them and save pilot_report.json. Needs no GPU."""
     from jlsql.analysis import analyse, save_report
     from jlsql.store import load_scores
 
     runs, labels = {}, {}
+    wanted = {q.qid for q in pilot_questions(questions)}
     for key in keys:
+        refuse_changes_after_results(Path(root), key, questions)
         run_dir = Path(root) / f"pilot_{key}"
-        records = load_records(run_dir)
+        records = [r for r in load_records(run_dir) if r["qid"] in wanted]
         cases = select_cases(records)
         lenses = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))["config"]["lenses"]
-        missing = [r["qid"] for r in cases if not is_done(run_dir, r["qid"], lenses)]
-        if missing:
+        missing = [r["qid"] for r in cases_to_read(records) if not is_done(run_dir, r["qid"], lenses)]
+        if missing or len(records) < len(wanted):
             raise ValueError(f"{key}: {len(missing)} cases have no readout yet; run the GPU cell again")
         n_layers = load_scores(run_dir, cases[0]["qid"], lenses[0])[0].logits.shape[0] if cases else 0
-        runs[key] = {"run_dir": run_dir, "cases": cases, "lenses": lenses, "n_layers": n_layers}
-        labels[key] = {"questions": len(records), **Counter(r["label"] for r in records)}
+        runs[key] = {"run_dir": run_dir, "cases": cases, "rule1_cases": select_cases(under_rule1(records)),
+                     "lenses": lenses, "n_layers": n_layers}
+        labels[key] = label_counts(records)
     report = analyse(runs)
     report["labels"] = labels
     save_report(report, Path(root) / "pilot_report.json")

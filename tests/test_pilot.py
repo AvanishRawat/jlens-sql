@@ -40,7 +40,7 @@ def swap_column(q, schema):
 def test_pilot_end_to_end_with_a_disconnect(m, tmp_path, monkeypatch, capsys):
     schemas = data.load_schemas()
     questions, script = [], {}
-    for q in data.load_split("pilot_pool"):
+    for q in pilot.pilot_questions(800):
         prompt = build_prompt(m.tokenizer, schemas[q.db_id], q.question, thinking=False)
         broken = swap_column(q, schemas[q.db_id])
         if len(m.tokenizer(prompt.text)["input_ids"]) < 600 and broken:
@@ -59,24 +59,32 @@ def test_pilot_end_to_end_with_a_disconnect(m, tmp_path, monkeypatch, capsys):
         return Generation(prompt_ids, model.tokenizer(text)["input_ids"], text, script[prompt.text], 0, True)
 
     monkeypatch.setattr(pilot, "generate_sql", scripted)
-    monkeypatch.setattr(pilot, "load_split", lambda split: questions)
+    monkeypatch.setattr(pilot, "pilot_questions", lambda n=None: questions[:n])
+    run = lambda step, n: pilot.run_model("gpt2", tmp_path, step, n, device="cpu")
 
     with pytest.raises(Disconnect):
-        pilot.run_model("gpt2", tmp_path, device="cpu")
+        run("write", 20)
+    with pytest.raises(ValueError, match="write"):  # can't read before the SQL is there
+        run("read", 20)
     run_dir = tmp_path / "pilot_gpt2"
     assert len(pilot.load_records(run_dir)) == 8
     with open(run_dir / "generations.jsonl", "a") as f:
         f.write('{"qid": "train-0')  # a line cut off while being written
 
-    pilot.run_model("gpt2", tmp_path, device="cpu")  # the same call continues
+    run("write", 20)  # the same call continues
+    assert not list((run_dir / "scores").iterdir())  # writing never reads the internals
+    run("write", 28)  # too few cases: more questions are added
     records = pilot.load_records(run_dir)
     assert [r["qid"] for r in records] == [q.qid for q in questions] and calls["n"] == 29
-    assert len(json.loads((run_dir / "run.json").read_text())["sessions"]) == 2
+    assert len(json.loads((run_dir / "run.json").read_text())["sessions"]) == 4
+    assert "wrong-column cases: config half" in capsys.readouterr().out
 
-    cases = pilot.select_cases(records)
+    run("read", 28)
+    cases = pilot.cases_to_read(records)
+    assert {r["qid"] for r in cases} >= {r["qid"] for r in records if r["label_rule1"] == "wrong_column"}
     files = {p: p.stat().st_mtime_ns for p in (run_dir / "scores").iterdir()}
     assert len(files) == 2 * len(cases)
-    pilot.run_model("gpt2", tmp_path, device="cpu")  # nothing left to do
+    run("read", 28)  # nothing left to do
     assert files == {p: p.stat().st_mtime_ns for p in (run_dir / "scores").iterdir()}
 
     # every written column is looked up at the token just before its name starts
@@ -89,7 +97,10 @@ def test_pilot_end_to_end_with_a_disconnect(m, tmp_path, monkeypatch, capsys):
         rest = m.tokenizer.decode(ids[position + 1 :]).lower()
         assert re.match(rf"[^\w]?(\w*\W)?{re.escape(name)}", rest), (name, rest[:30])
 
-    report = pilot.analyse_runs(tmp_path, ["gpt2"])
+    report = pilot.analyse_runs(tmp_path, ["gpt2"], 28)
+    assert "gpt2 under label rule 1" in report["secondary"]
+    with pytest.raises(ValueError, match="already computed"):  # no more questions once a result exists
+        run("write", 30)
     print_report(report)
     out = capsys.readouterr().out
     (tmp_path / "printed.txt").write_text(out, encoding="utf-8")

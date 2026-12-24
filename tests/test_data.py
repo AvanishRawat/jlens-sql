@@ -66,3 +66,10 @@ def test_parse_schema_drops_star_and_shifts_keys():
     })
     assert [c.full_name for c in s.columns] == ["singer.id", "singer.name", "concert.name", "concert.singer_id"]
     assert s.primary_keys == (0,) and s.foreign_keys == ((3, 0),)
+
+
+@pytest.mark.skipif(not data.SPIDER.exists(), reason="run scripts/prepare_spider.py first")
+def test_extra_pilot_questions_come_from_build_only():
+    ids = {s: [q.qid for q in data.load_split(s)] for s in ("pilot_pool", "pilot_extra", "build", "tune")}
+    assert not set(ids["pilot_extra"]) & (set(ids["pilot_pool"]) | set(ids["tune"]))
+    assert set(ids["pilot_pool"]) | set(ids["pilot_extra"]) | {"train-00000"} == set(ids["build"])

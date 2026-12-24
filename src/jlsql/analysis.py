@@ -215,7 +215,7 @@ def decide(models: dict[str, dict]) -> dict:
 
 
 def analyse(runs: dict[str, dict]) -> dict:
-    """runs: model key -> {"run_dir", "cases", "lenses", "n_layers"}."""
+    """runs: model key -> {"run_dir", "cases", "rule1_cases", "lenses", "n_layers"}."""
     report = {"models": {}, "secondary": {}, "lens_quality": {}}
     for key, run in runs.items():
         data = load_case_data(run["run_dir"], key, run["cases"], run["lenses"])
@@ -224,6 +224,10 @@ def analyse(runs: dict[str, dict]) -> dict:
         for lens in run["lenses"]:
             if lens not in SHARED_LENSES:
                 report["secondary"][f"{key}/{lens}"] = analyse_model(data, run["cases"], (lens,), run["n_layers"])
+        if run.get("rule1_cases"):  # would the first, looser label rule have changed the answer?
+            old = run["rule1_cases"]
+            data = load_case_data(run["run_dir"], key, old, SHARED_LENSES)
+            report["secondary"][f"{key} under label rule 1"] = analyse_model(data, old, SHARED_LENSES, run["n_layers"])
     report["decision"] = decide(report["models"])
     return report
 

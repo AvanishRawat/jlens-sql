@@ -31,6 +31,10 @@ def make_manifest(db_ids: list[str], source_sha256: str) -> dict:
     tune = [i for i, db in enumerate(db_ids) if db not in build_dbs]
     # Kept in random order: the pilot works through the pool from the start.
     pilot = random.Random(SEED + 1).sample(build, PILOT_POOL)
+    # Every other build question, in a fixed random order: used only if the pool has too few
+    # wrong-column cases. Question 0 is left out because the setup check already ran it.
+    extra = sorted(set(build) - set(pilot) - {0})
+    random.Random(SEED + 3).shuffle(extra)
     # Pilot halves, also by whole database: the readout's configuration is chosen on one half
     # and tested on the other. Fixed here, before any query is generated.
     pilot_counts = Counter(db_ids[i] for i in pilot)
@@ -52,6 +56,7 @@ def make_manifest(db_ids: list[str], source_sha256: str) -> dict:
         "build": build,
         "tune": tune,
         "pilot_pool": pilot,
+        "pilot_extra": extra,
         "pilot_config_dbs": sorted(halves[0]),
         "pilot_test_dbs": sorted(halves[1]),
     }
@@ -63,4 +68,4 @@ if __name__ == "__main__":
     text = json.dumps({k: v for k, v in m.items()}, separators=(",", ":"))
     text = text.replace('],"', '],\n"').replace(',"build_dbs"', ',\n"build_dbs"')
     (ROOT / "configs/split_manifest.json").write_text(text + "\n", encoding="utf-8", newline="\n")
-    print({k: len(m[k]) for k in ("build_dbs", "tune_dbs", "build", "tune", "pilot_pool", "pilot_config_dbs", "pilot_test_dbs")})
+    print({k: len(m[k]) for k in ("build_dbs", "tune_dbs", "build", "tune", "pilot_pool", "pilot_extra", "pilot_config_dbs", "pilot_test_dbs")})

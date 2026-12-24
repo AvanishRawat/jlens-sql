@@ -46,7 +46,7 @@ class Schema:
 
 
 def load_split(split: str, *, final_test: bool = False) -> list[Question]:
-    """Return the questions of "pilot_pool", "build", "tune" or "test".
+    """Return the questions of "pilot_pool", "pilot_extra", "build", "tune" or "test".
 
     "test" is Spider dev. It raises unless final_test=True, which only Avi sets, once.
     """
@@ -56,7 +56,7 @@ def load_split(split: str, *, final_test: bool = False) -> list[Question]:
         with zipfile.ZipFile(ZIP) as z:
             rows = json.loads(z.read("spider_data/dev.json"))
         return [_question("test", i, r) for i, r in enumerate(rows)]
-    if split not in ("pilot_pool", "build", "tune"):
+    if split not in ("pilot_pool", "pilot_extra", "build", "tune"):
         raise ValueError(f"unknown split {split!r}")
     indices = json.loads(MANIFEST.read_text(encoding="utf-8"))[split]
     rows = json.loads((SPIDER / "train_spider.json").read_text(encoding="utf-8"))
