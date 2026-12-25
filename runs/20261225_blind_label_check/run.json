@@ -1,0 +1,605 @@
+{
+  "name": "blind_label_check",
+  "config": {
+    "label_rule": 2,
+    "sample": "per model: 20 wrong_column, 8 correct, 8 other_wrong, 4 invalid, drawn at random (seed 20261225) from the questions after the first 800; the 4B had 1,768 of 2,400 written",
+    "judge": "Claude (Opus 5.6), at Avi's request. Not a human check",
+    "blinding": "labels and model names hidden until all 80 verdicts were saved; no lens scores existed. The judge knew the mix of labels and how the rule works",
+    "generation_commit": "195eea9"
+  },
+  "results": {
+    "counts": {
+      "correct": {
+        "right": 15,
+        "wrong for another reason": 1
+      },
+      "invalid": {
+        "does not run": 7,
+        "wrong for another reason": 1
+      },
+      "other_wrong": {
+        "gold wrong or question allows both": 1,
+        "only extra output columns": 1,
+        "wrong column": 3,
+        "wrong for another reason": 11
+      },
+      "wrong_column": {
+        "gold wrong or question allows both": 11,
+        "harmless key": 2,
+        "only extra output columns": 2,
+        "wrong column": 20,
+        "wrong for another reason": 5
+      }
+    },
+    "wrong_column_confirmed": "20 of 40 (10 of 20 per model)",
+    "missed_wrong_column": "3 of 16 other_wrong, 0 of 16 correct, 0 of 8 invalid",
+    "confirmed_by_type": {
+      "a gold column is missing and another is used": "13 of 19",
+      "every gold column plus extra ones": "4 of 14",
+      "only a key's twin": "3 of 7"
+    },
+    "note": "Two questions appear once per model. The sample is small, so 20 of 40 means roughly 35% to 65%.",
+    "items": [
+      {
+        "qid": "train-05254",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-03816",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "invalid",
+        "verdict": "does not run"
+      },
+      {
+        "qid": "train-05793",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-04134",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-03930",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-04042",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-00278",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-05439",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-00869",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-02402",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "only extra output columns"
+      },
+      {
+        "qid": "train-02314",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-06840",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-06047",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-06293",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-02026",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-03510",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-04980",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "invalid",
+        "verdict": "does not run"
+      },
+      {
+        "qid": "train-05723",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-04504",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-03226",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-01931",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-01159",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "only extra output columns"
+      },
+      {
+        "qid": "train-00837",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "invalid",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-02609",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-03258",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-03243",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "invalid",
+        "verdict": "does not run"
+      },
+      {
+        "qid": "train-02168",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-03084",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-04989",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "invalid",
+        "verdict": "does not run"
+      },
+      {
+        "qid": "train-03218",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-00789",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-04352",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-04671",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-03315",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "other_wrong",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-03377",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-00064",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "harmless key"
+      },
+      {
+        "qid": "train-03030",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-04637",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-04054",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-06951",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-06014",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-03054",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-06276",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "other_wrong",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-00278",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-05350",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "other_wrong",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-04525",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "invalid",
+        "verdict": "does not run"
+      },
+      {
+        "qid": "train-04536",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-03549",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-03244",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-06008",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-03747",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-03278",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-03943",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-06831",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-02579",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-02889",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-03356",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-02574",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-00064",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "harmless key"
+      },
+      {
+        "qid": "train-03056",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-03544",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-01993",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-00788",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-04348",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-04947",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-00843",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-03283",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "invalid",
+        "verdict": "does not run"
+      },
+      {
+        "qid": "train-03003",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "invalid",
+        "verdict": "does not run"
+      },
+      {
+        "qid": "train-02383",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-05210",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-04146",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-05362",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-05003",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-05778",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "gold wrong or question allows both"
+      },
+      {
+        "qid": "train-04425",
+        "model": "qwen3.5-2b",
+        "half": "config",
+        "label": "wrong_column",
+        "verdict": "wrong column"
+      },
+      {
+        "qid": "train-04865",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "other_wrong",
+        "verdict": "only extra output columns"
+      },
+      {
+        "qid": "train-04655",
+        "model": "qwen3.5-4b",
+        "half": "config",
+        "label": "other_wrong",
+        "verdict": "wrong for another reason"
+      },
+      {
+        "qid": "train-06830",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-01137",
+        "model": "qwen3.5-4b",
+        "half": "test",
+        "label": "correct",
+        "verdict": "right"
+      },
+      {
+        "qid": "train-01892",
+        "model": "qwen3.5-2b",
+        "half": "test",
+        "label": "correct",
+        "verdict": "right"
+      }
+    ]
+  }
+}

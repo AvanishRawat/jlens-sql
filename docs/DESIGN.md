@@ -251,6 +251,8 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-25 | Claude does the pilot's blind label hand-check, and it is reported as Claude's, not a human's | It is slow manual work, and Avi judged Claude better at it | Avi checking the labels |
+| 2026-12-25 | Thinking mode is decided after the pilot's go/no-go | It uses scarce GPU time and doesn't affect the go/no-go | Testing it before the go/no-go |
 | 2026-12-24 | Table separation uses every correct test-half query with a table to tell apart, not only the matched sample. The bar and the AUC's cases stay the same | At 800 questions the 4B's matched sample had 9 such columns and all its correct queries have 140; with so few, a lens that knows nothing would often pass by luck. Decided before any lens result was seen | Only the matched sample |
 | 2026-12-24 | How the pilot code reads the rules: the seven ticked points under "To confirm before the pilot runs" | They fill gaps in the go/no-go rule, and were settled before any lens result was seen | Leaving them to the code |
 | 2026-12-24 | Wrong-column label ignores columns used only for a normal join or to count rows; the first rule's label is kept and reported too | In the trial, 5 of 7 wrong-column labels were unneeded joins or an equivalent query, so the pilot would have tested the wrong thing. Decided before any lens result was seen | Any extra column counts; ignoring key columns altogether, which would miss wrong ID columns |
