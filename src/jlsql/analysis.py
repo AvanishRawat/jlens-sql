@@ -73,16 +73,19 @@ def warning_gaps(columns: np.ndarray, written: list[int]) -> tuple[np.ndarray, i
     return columns[best] - columns[written], int(best)
 
 
-def separation_items(schema, written: list[int]) -> list[tuple[int, list[int]]]:
+def separation_items(schema, written: list[int], agrees_with=None) -> list[tuple[int, list[int]]]:
     """(written column, all columns sharing its name) wherever the table has to be told apart.
-    Skipped if the query uses the name from two tables, since then either table is right."""
+    Skipped if the query uses the name from two tables, since then either table is right.
+
+    agrees_with: the columns gold uses. If given, a written column outside it is skipped: a query
+    can be correct through an unneeded join, and then its table isn't known to be the right one."""
     groups = defaultdict(list)
     for i, c in enumerate(schema.columns):
         groups[c.name.lower()].append(i)
     items = []
     for i in written:
         same = groups[schema.columns[i].name.lower()]
-        if len(same) > 1 and len(set(same) & set(written)) == 1:
+        if len(same) > 1 and len(set(same) & set(written)) == 1 and (agrees_with is None or i in agrees_with):
             items.append((i, same))
     return items
 
@@ -104,7 +107,7 @@ def load_case_data(run_dir: Path, model_key: str, cases: list[dict], lenses) -> 
         schema = schemas[r["db_id"]]
         cand = make_candidates(tokenizer, schema)
         names = np.array([c.name.lower() for c in schema.columns])
-        items = separation_items(schema, r["written"])
+        items = separation_items(schema, r["written"], r["gold"] if r["label"] == "correct" else None)
         for lens in lenses:
             scores, meta = load_scores(run_dir, r["qid"], lens)
             pos = {p: i for i, p in enumerate(scores.positions)}
