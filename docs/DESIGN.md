@@ -251,6 +251,7 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-24 | How the pilot code reads the rules: the seven ticked points under "To confirm before the pilot runs" | They fill gaps in the go/no-go rule, and were settled before any lens result was seen | Leaving them to the code |
 | 2026-12-24 | Wrong-column label ignores columns used only for a normal join or to count rows; the first rule's label is kept and reported too | In the trial, 5 of 7 wrong-column labels were unneeded joins or an equivalent query, so the pilot would have tested the wrong thing. Decided before any lens result was seen | Any extra column counts; ignoring key columns altogether, which would miss wrong ID columns |
 | 2026-12-24 | Pilot leaves out questions whose gold query has SELECT \* (53 of 5,048 in build) | Gold then uses every column of its tables, so a wrong column can't be recognised | Keeping them |
 | 2026-12-24 | Pilot writes all SQL first and counts wrong-column cases; if there are too few, more build questions are added, in a fixed order, before any internals are read. No questions can be added once a result exists | The trial suggests 800 questions may give fewer than 60 cases, above all for the 4B. Stopping on the case count can't favour the lens | Fixed 800 questions; adding questions after seeing a result |
@@ -296,15 +297,15 @@ The first group must be answered before the pilot runs, because the pilot's thre
 
 All settled by Avi on 2026-12-22; see the decision log. Multi-token methods compared in the pilot: average over tokens, and table + column scored together.
 
-**To confirm before the pilot runs** (*proposed:* how the pilot code reads the rules where they leave room):
+**To confirm before the pilot runs** (how the pilot code reads the rules where they leave room). The first seven were confirmed by Avi on 2026-12-24; the last only matters if thinking mode is tested:
 
-- [ ] A "rival" column is any schema column the query doesn't use.
-- [ ] The model's last layer can't be chosen, because there the readout is the model's own output, not a lens. It is reported for comparison.
-- [ ] Table separation is judged on the test half's correct queries, where the written table and the gold table agree.
-- [ ] The better model is the one with the higher config-half AUC, so choosing it can't borrow luck from the test half.
-- [ ] Queries that fail to run are labelled *invalid*, not wrong-column, since the study is about queries that run.
-- [ ] A correct case must name at least one column, and gold must return at least one row.
-- [ ] The order of output columns is ignored when comparing results, as in Spider's official evaluator.
+- [x] A "rival" column is any schema column the query doesn't use.
+- [x] The model's last layer can't be chosen, because there the readout is the model's own output, not a lens. It is reported for comparison.
+- [x] Table separation is judged on the test half's correct queries, where the written table and the gold table agree.
+- [x] The better model is the one with the higher config-half AUC, so choosing it can't borrow luck from the test half.
+- [x] Queries that fail to run are labelled *invalid*, not wrong-column, since the study is about queries that run.
+- [x] A correct case must name at least one column, and gold must return at least one row.
+- [x] The order of output columns is ignored when comparing results, as in Spider's official evaluator.
 - [ ] Thinking mode: accuracy only, on the first 100 pilot questions, up to 2,048 tokens each.
 
 **During or after the pilot:**
