@@ -98,6 +98,21 @@ def real_uses(schema: Schema, sql: str) -> tuple[set[int], set[str]] | None:
     return used, unknown
 
 
+def is_swap(schema: Schema, gold_sql: str, sql: str, gold, written, extra) -> bool:
+    """For a wrong-column query: does it miss a column gold really uses AND use a different one?
+
+    The stricter group. It leaves out queries that have every needed column plus extra ones, and
+    queries whose only extra columns are the other side of one of gold's own keys. gold, written
+    and extra are the column indices saved with the label. A query we can't parse isn't counted.
+    """
+    needed, found = real_uses(schema, gold_sql), real_uses(schema, sql)
+    if needed is None or found is None:
+        return False
+    links = Links(schema)
+    only_key_twins = all(any(links.normal(i, j) for j in gold) for i in extra)
+    return not only_key_twins and not needed[0] <= found[0] | set(written)
+
+
 def _resolve(scope: Scope | None, table: str, name: str, index: dict) -> int | None:
     """Follow aliases, subqueries and outer queries to the real column, as SQLite would."""
     while scope is not None:

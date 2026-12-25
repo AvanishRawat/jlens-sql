@@ -83,6 +83,10 @@ def test_pilot_end_to_end_with_a_disconnect(m, tmp_path, monkeypatch, capsys):
     run("read", 28)
     cases = pilot.cases_to_read(records)
     assert {r["qid"] for r in cases} >= {r["qid"] for r in records if r["label_rule1"] == "wrong_column"}
+    swaps = [r["qid"] for r in pilot.swaps_only(records) if r["label"] == "wrong_column"]
+    wrong = {r["qid"] for r in records if r["label"] == "wrong_column"}
+    assert swaps and set(swaps) <= wrong and wrong <= {r["qid"] for r in cases}
+    assert not {r["qid"] for r in pilot.select_cases(pilot.swaps_only(records))} & (wrong - set(swaps))
     for_tables = pilot.separation_cases(records)
     assert for_tables and all(r["label"] == "correct" and r["half"] == "test" for r in for_tables)
     assert {r["qid"] for r in for_tables} <= {r["qid"] for r in cases}
@@ -111,7 +115,8 @@ def test_pilot_end_to_end_with_a_disconnect(m, tmp_path, monkeypatch, capsys):
     assert hits and [h for h, _ in got] == hits
 
     report = pilot.analyse_runs(tmp_path, ["gpt2"], 28)
-    assert "gpt2 under label rule 1" in report["secondary"]
+    assert {"gpt2 under label rule 1", "gpt2 swaps only"} <= set(report["secondary"])
+    assert sum(report["secondary"]["gpt2 swaps only"]["cases"][h][0] for h in ("config_half", "test_half")) == len(swaps)
     assert report["models"]["gpt2"]["separation"]["n_columns"] >= len(for_tables)
     with pytest.raises(ValueError, match="already computed"):  # no more questions once a result exists
         run("write", 30)

@@ -231,10 +231,11 @@ def decide(models: dict[str, dict]) -> dict:
 
 
 def analyse(runs: dict[str, dict]) -> dict:
-    """runs: model key -> {"run_dir", "cases", "rule1_cases", "separation_cases", "lenses", "n_layers"}."""
-    report = {"models": {}, "secondary": {}, "lens_quality": {}}
+    """runs: model key -> {"run_dir", "cases", "other_labels", "separation_cases", "lenses",
+    "n_layers"}. other_labels: name -> cases under a secondary wrong-column label."""
+    report = {"models": {}, "secondary": {}, "too_few_cases": [], "lens_quality": {}}
     for key, run in runs.items():
-        # Correct queries are the same under both label rules, so this is shared.
+        # Correct queries are the same under every label, so this is shared.
         separation = load_separation(run["run_dir"], key, run["separation_cases"], run["lenses"])
         data = {**load_case_data(run["run_dir"], key, run["cases"], run["lenses"]), "separation": separation}
         report["models"][key] = analyse_model(data, run["cases"], SHARED_LENSES, run["n_layers"])
@@ -242,10 +243,12 @@ def analyse(runs: dict[str, dict]) -> dict:
         for lens in run["lenses"]:
             if lens not in SHARED_LENSES:
                 report["secondary"][f"{key}/{lens}"] = analyse_model(data, run["cases"], (lens,), run["n_layers"])
-        if run.get("rule1_cases"):  # would the first, looser label rule have changed the answer?
-            old = run["rule1_cases"]
-            data = {**load_case_data(run["run_dir"], key, old, SHARED_LENSES), "separation": separation}
-            report["secondary"][f"{key} under label rule 1"] = analyse_model(data, old, SHARED_LENSES, run["n_layers"])
+        for name, cases in run["other_labels"].items():  # would another label have changed the answer?
+            if len({(r["half"], r["label"] == "wrong_column") for r in cases}) < 4:
+                report["too_few_cases"].append(f"{key} {name}")  # a half lacks wrong or correct cases
+                continue
+            data = {**load_case_data(run["run_dir"], key, cases, SHARED_LENSES), "separation": separation}
+            report["secondary"][f"{key} {name}"] = analyse_model(data, cases, SHARED_LENSES, run["n_layers"])
     report["decision"] = decide(report["models"])
     return report
 
@@ -269,6 +272,8 @@ def print_report(report: dict) -> None:
             else:
                 print("Table separation  no columns to test")
             print(f"Largest gap is on a wrong column: {loc['names_a_wrong_column']} vs chance {loc['chance']} (n={loc['n']})")
+    for name in report["too_few_cases"]:
+        print(f"\n=== SECONDARY {name}: not analysed, because a half has no wrong-column or no correct cases ===")
     print("\n=== Lens quality: names the next column written, best layer (config half) ===")
     for key, lenses in report["lens_quality"].items():
         for lens, acc in lenses.items():

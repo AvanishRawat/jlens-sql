@@ -22,7 +22,7 @@ from jlsql.generate import encode, generate_sql
 from jlsql.hardness import LEVELS
 from jlsql.labeler import RULE, label_query
 from jlsql.lens import Lens
-from jlsql.links import has_star
+from jlsql.links import has_star, is_swap
 from jlsql.models import LoadedModel
 from jlsql.prompt import build_prompt
 from jlsql.readout import make_candidates, read
@@ -105,6 +105,7 @@ def label_counts(records: list[dict]) -> dict:
         "questions": len(records), **Counter(r["label"] for r in records),
         "crashed on a column that doesn't exist": sum("no such column" in r["error"] for r in records),
         "wrong_column under rule 1": sum(r["label_rule1"] == "wrong_column" for r in records),
+        "wrong_column that are swaps": sum(r["label"] == "wrong_column" for r in swaps_only(records)),
     }
 
 
@@ -126,6 +127,14 @@ def print_case_count(key: str, records: list[dict], target_per_half: int = 30) -
 def under_rule1(records: list[dict]) -> list[dict]:
     """The same records with the labels the first, looser rule gives."""
     return [{**r, "label": r["label_rule1"], "extra": r["extra_rule1"]} for r in records]
+
+
+def swaps_only(records: list[dict]) -> list[dict]:
+    """The same records, but a wrong-column query counts only if it misses a needed column and
+    uses a different one. The others become "other_wrong", so they are never used as correct."""
+    schemas = load_schemas()
+    return [{**r, "label": "other_wrong"} if r["label"] == "wrong_column" and not is_swap(
+        schemas[r["db_id"]], r["gold_sql"], r["sql"], r["gold"], r["written"], r["extra"]) else r for r in records]
 
 
 def usable_correct(r: dict) -> bool:
@@ -260,8 +269,10 @@ def run_model(key: str, root: Path, step: str, questions: int, *, device: str = 
 
 
 def cases_to_read(records: list[dict]) -> list[dict]:
-    """The cases, those the first label rule would pick, and the ones for table separation."""
-    cases = {r["qid"]: r for r in select_cases(records) + select_cases(under_rule1(records)) + separation_cases(records)}
+    """The cases, those the two secondary labels would pick, and the ones for table separation."""
+    chosen = (select_cases(records) + select_cases(under_rule1(records)) + select_cases(swaps_only(records))
+              + separation_cases(records))
+    cases = {r["qid"]: r for r in chosen}
     return [cases[q] for q in sorted(cases)]
 
 
@@ -311,7 +322,9 @@ def analyse_runs(root: Path, keys: list[str], questions: int) -> dict:
         if missing or len(records) < len(wanted):
             raise ValueError(f"{key}: {len(missing)} cases have no readout yet; run the GPU cell again")
         n_layers = load_scores(run_dir, cases[0]["qid"], lenses[0])[0].logits.shape[0] if cases else 0
-        runs[key] = {"run_dir": run_dir, "cases": cases, "rule1_cases": select_cases(under_rule1(records)),
+        runs[key] = {"run_dir": run_dir, "cases": cases,
+                     "other_labels": {"under label rule 1": select_cases(under_rule1(records)),
+                                      "swaps only": select_cases(swaps_only(records))},
                      "separation_cases": separation_cases(records), "lenses": lenses, "n_layers": n_layers}
         labels[key] = label_counts(records)
     report = analyse(runs)

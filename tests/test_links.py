@@ -6,7 +6,7 @@ import pytest
 
 from jlsql.data import Column, Schema
 from jlsql.labeler import label_query
-from jlsql.links import has_star, real_uses
+from jlsql.links import has_star, is_swap, real_uses
 
 #          0            1              2             3          4            5                6
 NAMES = ["dept.id", "dept.name", "dept.city", "emp.id", "emp.name", "emp.dept_id", "emp.boss_id",
@@ -84,3 +84,22 @@ def test_label_keeps_both_rules(tmp_path):
     assert unneeded.extra == () and unneeded.extra_rule1 == (0, 5)
     wrong = label_query(path, SCHEMA, "SELECT d.name FROM dept d JOIN emp e ON e.dept_id = d.id WHERE e.name = 'Ann' AND d.id > 1", gold)
     assert (wrong.label, wrong.extra) == ("wrong_column", (0, 4))
+
+
+@pytest.mark.parametrize("sql, swap", [
+    ("SELECT name FROM dept WHERE id = 1", True),                        # id instead of city
+    ("SELECT id, name FROM dept WHERE city = 'X'", False),               # everything needed, plus one more
+    ("SELECT e.name FROM dept d JOIN emp e ON e.dept_id = d.id WHERE d.city = 'X'", True),  # wrong table's name
+    ("SELECT d.name, d.id FROM dept d WHERE d.city = 'X' AND d.id > 1", False),
+])
+def test_swaps(sql, swap):
+    gold = "SELECT name FROM dept WHERE city = 'X'"
+    gold_used, used = real_uses(SCHEMA, gold)[0], real_uses(SCHEMA, sql)[0]
+    assert is_swap(SCHEMA, gold, sql, gold_used, used, used - gold_used) is swap
+
+
+def test_a_key_twin_is_not_a_swap():
+    gold, sql = "SELECT dept_id FROM emp", "SELECT d.id FROM dept d JOIN emp e ON e.dept_id = d.id"
+    gold_used, used = real_uses(SCHEMA, gold)[0], real_uses(SCHEMA, sql)[0]
+    assert used - gold_used and not is_swap(SCHEMA, gold, sql, gold_used, used, used - gold_used)
+    assert not is_swap(SCHEMA, gold, "SELECT FROM WHERE ((", gold_used, used, {0})
