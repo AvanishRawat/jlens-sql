@@ -251,6 +251,7 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-24 | Table separation uses every correct test-half query with a table to tell apart, not only the matched sample. The bar and the AUC's cases stay the same | At 800 questions the 4B's matched sample had 9 such columns and all its correct queries have 140; with so few, a lens that knows nothing would often pass by luck. Decided before any lens result was seen | Only the matched sample |
 | 2026-12-24 | How the pilot code reads the rules: the seven ticked points under "To confirm before the pilot runs" | They fill gaps in the go/no-go rule, and were settled before any lens result was seen | Leaving them to the code |
 | 2026-12-24 | Wrong-column label ignores columns used only for a normal join or to count rows; the first rule's label is kept and reported too | In the trial, 5 of 7 wrong-column labels were unneeded joins or an equivalent query, so the pilot would have tested the wrong thing. Decided before any lens result was seen | Any extra column counts; ignoring key columns altogether, which would miss wrong ID columns |
 | 2026-12-24 | Pilot leaves out questions whose gold query has SELECT \* (53 of 5,048 in build) | Gold then uses every column of its tables, so a wrong column can't be recognised | Keeping them |
@@ -301,7 +302,7 @@ All settled by Avi on 2026-12-22; see the decision log. Multi-token methods comp
 
 - [x] A "rival" column is any schema column the query doesn't use.
 - [x] The model's last layer can't be chosen, because there the readout is the model's own output, not a lens. It is reported for comparison.
-- [x] Table separation is judged on the test half's correct queries, where the written table and the gold table agree.
+- [x] Table separation is judged on the test half's correct queries, where the written table and the gold table agree. All of them are read, not only the ones matched to wrong-column cases.
 - [x] The better model is the one with the higher config-half AUC, so choosing it can't borrow luck from the test half.
 - [x] Queries that fail to run are labelled *invalid*, not wrong-column, since the study is about queries that run.
 - [x] A correct case must name at least one column, and gold must return at least one row.

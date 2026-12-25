@@ -15,6 +15,7 @@ from collections import Counter, defaultdict
 from dataclasses import asdict
 from pathlib import Path
 
+from jlsql.analysis import separation_items
 from jlsql.config import load_pinned, open_run
 from jlsql.data import MANIFEST, Question, load_schemas, load_split
 from jlsql.generate import encode, generate_sql
@@ -127,13 +128,25 @@ def under_rule1(records: list[dict]) -> list[dict]:
     return [{**r, "label": r["label_rule1"], "extra": r["extra_rule1"]} for r in records]
 
 
+def usable_correct(r: dict) -> bool:
+    """A correct case must name a column (otherwise there is nothing to score) and must not match
+    gold only because both returned no rows."""
+    return bool(r["label"] == "correct" and r["written"] and not r["empty_result"])
+
+
+def separation_cases(records: list[dict]) -> list[dict]:
+    """Every correct test-half query that has a table to tell apart. The matched sample in
+    select_cases holds too few of these to judge the go/no-go's 10-point bar."""
+    schemas = load_schemas()
+    return [r for r in records if r["half"] == "test" and usable_correct(r)
+            and separation_items(schemas[r["db_id"]], r["written"], r["gold"])]
+
+
 def select_cases(records: list[dict]) -> list[dict]:
     """Every wrong-column case, plus as many correct ones with the same difficulty.
 
     Done inside each half, so both halves stay balanced. Without the matching, the readout
     could look good only because hard questions are both wrong more often and read differently.
-    A correct case must name a column (otherwise there is nothing to score) and must not match
-    gold only because both returned no rows.
     """
     cases = []
     for half in ("config", "test"):
@@ -141,7 +154,7 @@ def select_cases(records: list[dict]) -> list[dict]:
         wrong = [r for r in rows if r["label"] == "wrong_column"]
         pool = defaultdict(list)
         for r in rows:
-            if r["label"] == "correct" and r["written"] and not r["empty_result"]:
+            if usable_correct(r):
                 pool[r["hardness"]].append(r)
         rng = random.Random(load_pinned()["seed"])
         for level in LEVELS:
@@ -247,8 +260,8 @@ def run_model(key: str, root: Path, step: str, questions: int, *, device: str = 
 
 
 def cases_to_read(records: list[dict]) -> list[dict]:
-    """The cases, plus those the first label rule would pick, so both can be reported."""
-    cases = {r["qid"]: r for r in select_cases(records) + select_cases(under_rule1(records))}
+    """The cases, those the first label rule would pick, and the ones for table separation."""
+    cases = {r["qid"]: r for r in select_cases(records) + select_cases(under_rule1(records)) + separation_cases(records)}
     return [cases[q] for q in sorted(cases)]
 
 
@@ -299,7 +312,7 @@ def analyse_runs(root: Path, keys: list[str], questions: int) -> dict:
             raise ValueError(f"{key}: {len(missing)} cases have no readout yet; run the GPU cell again")
         n_layers = load_scores(run_dir, cases[0]["qid"], lenses[0])[0].logits.shape[0] if cases else 0
         runs[key] = {"run_dir": run_dir, "cases": cases, "rule1_cases": select_cases(under_rule1(records)),
-                     "lenses": lenses, "n_layers": n_layers}
+                     "separation_cases": separation_cases(records), "lenses": lenses, "n_layers": n_layers}
         labels[key] = label_counts(records)
     report = analyse(runs)
     report["labels"] = labels

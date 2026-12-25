@@ -10,10 +10,11 @@ import re
 import pytest
 
 from jlsql import data, pilot
-from jlsql.analysis import print_report
+from jlsql.analysis import load_separation, print_report, separation_items
 from jlsql.generate import Generation, encode
 from jlsql.models import load_model
 from jlsql.prompt import build_prompt
+from jlsql.readout import column_scores, make_candidates
 from jlsql.store import load_scores
 
 pytestmark = [pytest.mark.gpt2, pytest.mark.skipif(not data.SPIDER.exists(), reason="run scripts/prepare_spider.py first")]
@@ -82,6 +83,9 @@ def test_pilot_end_to_end_with_a_disconnect(m, tmp_path, monkeypatch, capsys):
     run("read", 28)
     cases = pilot.cases_to_read(records)
     assert {r["qid"] for r in cases} >= {r["qid"] for r in records if r["label_rule1"] == "wrong_column"}
+    for_tables = pilot.separation_cases(records)
+    assert for_tables and all(r["label"] == "correct" and r["half"] == "test" for r in for_tables)
+    assert {r["qid"] for r in for_tables} <= {r["qid"] for r in cases}
     files = {p: p.stat().st_mtime_ns for p in (run_dir / "scores").iterdir()}
     assert len(files) == 2 * len(cases)
     run("read", 28)  # nothing left to do
@@ -97,8 +101,18 @@ def test_pilot_end_to_end_with_a_disconnect(m, tmp_path, monkeypatch, capsys):
         rest = m.tokenizer.decode(ids[position + 1 :]).lower()
         assert re.match(rf"[^\w]?(\w*\W)?{re.escape(name)}", rest), (name, rest[:30])
 
+    # table separation, worked out the long way for one query
+    r = for_tables[0]
+    schema = schemas[r["db_id"]]
+    scores, meta = load_scores(run_dir, r["qid"], "jlens")
+    row = column_scores(scores, make_candidates(m.tokenizer, schema), "B", "space")[5, scores.positions.index(meta["sql_start"] - 1)]
+    hits = [max(same, key=lambda j: row[j]) == i for i, same in separation_items(schema, r["written"], r["gold"])]
+    got = load_separation(run_dir, "gpt2", [r], ["jlens"])["jlens", 5, "B", "space"][0]
+    assert hits and [h for h, _ in got] == hits
+
     report = pilot.analyse_runs(tmp_path, ["gpt2"], 28)
     assert "gpt2 under label rule 1" in report["secondary"]
+    assert report["models"]["gpt2"]["separation"]["n_columns"] >= len(for_tables)
     with pytest.raises(ValueError, match="already computed"):  # no more questions once a result exists
         run("write", 30)
     print_report(report)

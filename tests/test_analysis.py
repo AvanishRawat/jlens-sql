@@ -76,10 +76,9 @@ def test_warning_gap_ignores_other_columns_the_query_uses():
 def test_separation():
     s = Schema("d", ("a", "b", "c"), tuple(Column(t, n, "text") for t, n in
                [("a", "name"), ("b", "Name"), ("c", "name"), ("a", "id"), ("b", "id"), ("a", "x")]), (), ())
-    assert separation_items(s, [0, 5]) == [(0, [0, 1, 2])]
-    assert separation_items(s, [3, 4]) == []  # both ids are used, so either table is right
-    assert separation_items(s, [0, 5], agrees_with=[1, 5]) == []  # gold takes this name from another table
-    assert separation_items(s, [0, 5], agrees_with=[0]) == [(0, [0, 1, 2])]
+    assert separation_items(s, [0, 5], gold=[0]) == [(0, [0, 1, 2])]
+    assert separation_items(s, [3, 4], gold=[3, 4]) == []  # both ids are used, so either table is right
+    assert separation_items(s, [0, 5], gold=[1, 5]) == []  # gold takes this name from another table
     r = separation_result([[(True, 1 / 3)], [], [(False, 0.5), (True, 0.5)]])
     assert r["n_columns"] == 3 and r["accuracy"] == 0.667 and r["chance"] == 0.444
 

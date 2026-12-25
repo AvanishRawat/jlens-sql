@@ -6,6 +6,7 @@ The rule was fixed before the pilot. Nothing here may change after seeing result
 import itertools
 import json
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -73,19 +74,18 @@ def warning_gaps(columns: np.ndarray, written: list[int]) -> tuple[np.ndarray, i
     return columns[best] - columns[written], int(best)
 
 
-def separation_items(schema, written: list[int], agrees_with=None) -> list[tuple[int, list[int]]]:
+def separation_items(schema, written: list[int], gold: list[int]) -> list[tuple[int, list[int]]]:
     """(written column, all columns sharing its name) wherever the table has to be told apart.
-    Skipped if the query uses the name from two tables, since then either table is right.
-
-    agrees_with: the columns gold uses. If given, a written column outside it is skipped: a query
-    can be correct through an unneeded join, and then its table isn't known to be the right one."""
+    Skipped if the query uses the name from two tables, since then either table is right, and if
+    gold doesn't use the column: a query can be correct through an unneeded join, and then its
+    table isn't known to be the right one."""
     groups = defaultdict(list)
     for i, c in enumerate(schema.columns):
         groups[c.name.lower()].append(i)
     items = []
     for i in written:
         same = groups[schema.columns[i].name.lower()]
-        if len(same) > 1 and len(set(same) & set(written)) == 1 and (agrees_with is None or i in agrees_with):
+        if len(same) > 1 and len(set(same) & set(written)) == 1 and i in gold:
             items.append((i, same))
     return items
 
@@ -101,13 +101,11 @@ def configs(lenses, n_layers: int) -> list[tuple]:
 def load_case_data(run_dir: Path, model_key: str, cases: list[dict], lenses) -> dict:
     """Reduce the saved scores to what the analysis needs, at the position just before the SQL."""
     schemas, tokenizer = load_schemas(), load_tokenizer(model_key)
-    out = {"gap": defaultdict(list), "top_is_wrong": defaultdict(list), "separation": defaultdict(list),
-           "next_column": defaultdict(list)}
+    out = {"gap": defaultdict(list), "top_is_wrong": defaultdict(list), "next_column": defaultdict(list)}
     for r in cases:
         schema = schemas[r["db_id"]]
         cand = make_candidates(tokenizer, schema)
         names = np.array([c.name.lower() for c in schema.columns])
-        items = separation_items(schema, r["written"], r["gold"] if r["label"] == "correct" else None)
         for lens in lenses:
             scores, meta = load_scores(run_dir, r["qid"], lens)
             pos = {p: i for i, p in enumerate(scores.positions)}
@@ -119,9 +117,6 @@ def load_case_data(run_dir: Path, model_key: str, cases: list[dict], lenses) -> 
                     gaps, _ = warning_gaps(row, r["written"])
                     out["gap"][key].append(gaps.max())
                     out["top_is_wrong"][key].append(r["written"][int(gaps.argmax())] in r["extra"])
-                    if method == "B":
-                        out["separation"][key].append(
-                            [(same[int(np.argmax(row[same]))] == i, 1 / len(same)) for i, same in items])
             # Lens quality: does the best column name match the name written next? Names, not
             # tables, so method A is enough.
             table = column_scores(scores, cand, "A", "combined")
@@ -129,6 +124,27 @@ def load_case_data(run_dir: Path, model_key: str, cases: list[dict], lenses) -> 
                 out["next_column"][lens, layer].append(
                     [names[int(np.argmax(table[layer, pos[p]]))] == name for p, name in meta["column_steps"]])
     return {k: dict(v) for k, v in out.items()}
+
+
+def load_separation(run_dir: Path, model_key: str, cases: list[dict], lenses) -> dict:
+    """For each configuration and query: did the written column beat its namesakes in other tables,
+    at the position just before the SQL? With method B, since A always ties them."""
+    schemas, tokenizer = load_schemas(), load_tokenizer(model_key)
+    out = defaultdict(list)
+    for r in cases:
+        schema = schemas[r["db_id"]]
+        cand = make_candidates(tokenizer, schema)
+        items = separation_items(schema, r["written"], r["gold"])
+        for lens in lenses:
+            scores, meta = load_scores(run_dir, r["qid"], lens)
+            p = scores.positions.index(meta["sql_start"] - 1)
+            before_sql = replace(scores, positions=scores.positions[p : p + 1],
+                                 logits=scores.logits[:, p : p + 1], logz=scores.logz[:, p : p + 1])
+            for form in FORMS_COMPARED:
+                for layer, row in enumerate(column_scores(before_sql, cand, "B", form)[:, 0]):
+                    out[lens, layer, "B", form].append(
+                        [(same[int(np.argmax(row[same]))] == i, 1 / len(same)) for i, same in items])
+    return dict(out)
 
 
 def separation_result(per_case: list[list[tuple[bool, float]]]) -> dict:
@@ -158,8 +174,6 @@ def analyse_model(data: dict, cases: list[dict], lenses, n_layers: int) -> dict:
     lens, layer, method, form = options[best]
     held, held_wrong = gaps[test, best], wrong[test]
 
-    correct_test = [i for i in np.flatnonzero(test) if not wrong[i]]
-    sep = data["separation"][lens, layer, "B", form]
     caught = [i for i in np.flatnonzero(test) if wrong[i]]
     top = data["top_is_wrong"][options[best]]
     n_written = np.array([len(r["written"]) for r in cases], dtype=float)
@@ -173,9 +187,8 @@ def analyse_model(data: dict, cases: list[dict], lenses, n_layers: int) -> dict:
         "auc": round(float(auc(held, held_wrong)), 3),
         "auc_ci": auc_ci(held, held_wrong),
         "p": round(permutation_p(held, held_wrong), 4),
-        # Go/no-go: correct queries only, where the table written and the gold table agree.
-        "separation": separation_result([sep[i] for i in correct_test]),
-        "separation_all_cases": separation_result([sep[i] for i in np.flatnonzero(test)]),
+        # On every correct test-half query with a table to tell apart, not only the matched ones.
+        "separation": separation_result(data["separation"].get((lens, layer, "B", form), [])),
         # Not part of the rule; shown so a good AUC can be judged against cheap explanations.
         "reference": {
             "auc_number_of_columns_written": round(float(auc(n_written[test], held_wrong)), 3),
@@ -218,10 +231,12 @@ def decide(models: dict[str, dict]) -> dict:
 
 
 def analyse(runs: dict[str, dict]) -> dict:
-    """runs: model key -> {"run_dir", "cases", "rule1_cases", "lenses", "n_layers"}."""
+    """runs: model key -> {"run_dir", "cases", "rule1_cases", "separation_cases", "lenses", "n_layers"}."""
     report = {"models": {}, "secondary": {}, "lens_quality": {}}
     for key, run in runs.items():
-        data = load_case_data(run["run_dir"], key, run["cases"], run["lenses"])
+        # Correct queries are the same under both label rules, so this is shared.
+        separation = load_separation(run["run_dir"], key, run["separation_cases"], run["lenses"])
+        data = {**load_case_data(run["run_dir"], key, run["cases"], run["lenses"]), "separation": separation}
         report["models"][key] = analyse_model(data, run["cases"], SHARED_LENSES, run["n_layers"])
         report["lens_quality"][key] = lens_quality(data, run["cases"], run["lenses"], run["n_layers"])
         for lens in run["lenses"]:
@@ -229,7 +244,7 @@ def analyse(runs: dict[str, dict]) -> dict:
                 report["secondary"][f"{key}/{lens}"] = analyse_model(data, run["cases"], (lens,), run["n_layers"])
         if run.get("rule1_cases"):  # would the first, looser label rule have changed the answer?
             old = run["rule1_cases"]
-            data = load_case_data(run["run_dir"], key, old, SHARED_LENSES)
+            data = {**load_case_data(run["run_dir"], key, old, SHARED_LENSES), "separation": separation}
             report["secondary"][f"{key} under label rule 1"] = analyse_model(data, old, SHARED_LENSES, run["n_layers"])
     report["decision"] = decide(report["models"])
     return report
