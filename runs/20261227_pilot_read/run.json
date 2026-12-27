@@ -1,0 +1,710 @@
+{
+  "name": "pilot_read",
+  "config": {
+    "qwen3.5-2b": {
+      "model": "Qwen/Qwen3.5-2B",
+      "model_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "lenses": [
+        "jlens",
+        "logit"
+      ],
+      "seed": 42,
+      "generation": {
+        "greedy": true,
+        "thinking": false,
+        "max_new_tokens": 256,
+        "max_prompt_tokens": 8192
+      },
+      "label_rule": 2
+    },
+    "qwen3.5-4b": {
+      "model": "Qwen/Qwen3.5-4B",
+      "model_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "lenses": [
+        "jlens",
+        "logit",
+        "jpp",
+        "rlens"
+      ],
+      "seed": 42,
+      "generation": {
+        "greedy": true,
+        "thinking": false,
+        "max_new_tokens": 256,
+        "max_prompt_tokens": 8192
+      },
+      "label_rule": 2
+    }
+  },
+  "sessions": {
+    "qwen3.5-2b": [
+      {
+        "started_utc": "20261227T131828Z",
+        "git": {
+          "commit": "d77dbd1b21bcd76cfb580a8f975beabac55f2f3a",
+          "dirty": false
+        },
+        "python": "3.13.18",
+        "versions": {
+          "torch": "2.14.1+cu130",
+          "transformers": "5.27.1",
+          "pyarrow": "23.0.1",
+          "numpy": "2.4.6"
+        }
+      }
+    ],
+    "qwen3.5-4b": [
+      {
+        "started_utc": "20261227T141546Z",
+        "git": {
+          "commit": "d77dbd1b21bcd76cfb580a8f975beabac55f2f3a",
+          "dirty": false
+        },
+        "python": "3.13.18",
+        "versions": {
+          "torch": "2.14.1+cu130",
+          "transformers": "5.27.1",
+          "pyarrow": "23.0.1",
+          "numpy": "2.4.6"
+        }
+      }
+    ]
+  },
+  "results": {
+    "note": "Read step and go/no-go of the pilot, on the 2,400 questions per model logged in 20261227_pilot_write_*. The report is exactly what the notebook saved.",
+    "cases_read": {
+      "qwen3.5-2b": 1159,
+      "qwen3.5-4b": 559
+    },
+    "report": {
+      "models": {
+        "qwen3.5-2b": {
+          "chosen": {
+            "lens": "logit",
+            "layer": 18,
+            "method": "B",
+            "spelling": "space"
+          },
+          "configs_tried": 184,
+          "cases": {
+            "config_half": [
+              176,
+              176
+            ],
+            "test_half": [
+              193,
+              193
+            ]
+          },
+          "config_half_auc": 0.703,
+          "auc": 0.623,
+          "auc_ci": [
+            0.566,
+            0.679
+          ],
+          "p": 0.0001,
+          "separation": {
+            "n_columns": 219,
+            "accuracy": 0.553,
+            "chance": 0.432,
+            "above_chance": 0.121,
+            "above_chance_ci": [
+              0.051,
+              0.189
+            ]
+          },
+          "reference": {
+            "auc_number_of_columns_written": 0.76,
+            "auc_model_output_no_lens": 0.681
+          },
+          "localization_preview": {
+            "n": 193,
+            "names_a_wrong_column": 0.332,
+            "chance": 0.321
+          }
+        },
+        "qwen3.5-4b": {
+          "chosen": {
+            "lens": "jlens",
+            "layer": 30,
+            "method": "B",
+            "spelling": "combined"
+          },
+          "configs_tried": 248,
+          "cases": {
+            "config_half": [
+              58,
+              58
+            ],
+            "test_half": [
+              55,
+              55
+            ]
+          },
+          "config_half_auc": 0.696,
+          "auc": 0.584,
+          "auc_ci": [
+            0.47,
+            0.693
+          ],
+          "p": 0.0678,
+          "separation": {
+            "n_columns": 410,
+            "accuracy": 0.732,
+            "chance": 0.419,
+            "above_chance": 0.313,
+            "above_chance_ci": [
+              0.267,
+              0.357
+            ]
+          },
+          "reference": {
+            "auc_number_of_columns_written": 0.614,
+            "auc_model_output_no_lens": 0.605
+          },
+          "localization_preview": {
+            "n": 55,
+            "names_a_wrong_column": 0.436,
+            "chance": 0.414
+          }
+        }
+      },
+      "secondary": {
+        "qwen3.5-2b under label rule 1": {
+          "chosen": {
+            "lens": "logit",
+            "layer": 18,
+            "method": "B",
+            "spelling": "space"
+          },
+          "configs_tried": 184,
+          "cases": {
+            "config_half": [
+              252,
+              252
+            ],
+            "test_half": [
+              290,
+              290
+            ]
+          },
+          "config_half_auc": 0.711,
+          "auc": 0.597,
+          "auc_ci": [
+            0.551,
+            0.643
+          ],
+          "p": 0.0001,
+          "separation": {
+            "n_columns": 219,
+            "accuracy": 0.553,
+            "chance": 0.432,
+            "above_chance": 0.121,
+            "above_chance_ci": [
+              0.051,
+              0.189
+            ]
+          },
+          "reference": {
+            "auc_number_of_columns_written": 0.749,
+            "auc_model_output_no_lens": 0.651
+          },
+          "localization_preview": {
+            "n": 290,
+            "names_a_wrong_column": 0.552,
+            "chance": 0.552
+          }
+        },
+        "qwen3.5-2b swaps only": {
+          "chosen": {
+            "lens": "logit",
+            "layer": 4,
+            "method": "B",
+            "spelling": "space"
+          },
+          "configs_tried": 184,
+          "cases": {
+            "config_half": [
+              80,
+              80
+            ],
+            "test_half": [
+              97,
+              97
+            ]
+          },
+          "config_half_auc": 0.758,
+          "auc": 0.649,
+          "auc_ci": [
+            0.569,
+            0.723
+          ],
+          "p": 0.0003,
+          "separation": {
+            "n_columns": 219,
+            "accuracy": 0.438,
+            "chance": 0.432,
+            "above_chance": 0.007,
+            "above_chance_ci": [
+              -0.072,
+              0.079
+            ]
+          },
+          "reference": {
+            "auc_number_of_columns_written": 0.746,
+            "auc_model_output_no_lens": 0.711
+          },
+          "localization_preview": {
+            "n": 97,
+            "names_a_wrong_column": 0.289,
+            "chance": 0.347
+          }
+        },
+        "qwen3.5-4b/jpp": {
+          "chosen": {
+            "lens": "jpp",
+            "layer": 30,
+            "method": "B",
+            "spelling": "space"
+          },
+          "configs_tried": 124,
+          "cases": {
+            "config_half": [
+              58,
+              58
+            ],
+            "test_half": [
+              55,
+              55
+            ]
+          },
+          "config_half_auc": 0.679,
+          "auc": 0.549,
+          "auc_ci": [
+            0.44,
+            0.657
+          ],
+          "p": 0.1893,
+          "separation": {
+            "n_columns": 410,
+            "accuracy": 0.722,
+            "chance": 0.419,
+            "above_chance": 0.303,
+            "above_chance_ci": [
+              0.255,
+              0.348
+            ]
+          },
+          "reference": {
+            "auc_number_of_columns_written": 0.614,
+            "auc_model_output_no_lens": 0.583
+          },
+          "localization_preview": {
+            "n": 55,
+            "names_a_wrong_column": 0.4,
+            "chance": 0.414
+          }
+        },
+        "qwen3.5-4b/rlens": {
+          "chosen": {
+            "lens": "rlens",
+            "layer": 30,
+            "method": "B",
+            "spelling": "combined"
+          },
+          "configs_tried": 124,
+          "cases": {
+            "config_half": [
+              58,
+              58
+            ],
+            "test_half": [
+              55,
+              55
+            ]
+          },
+          "config_half_auc": 0.689,
+          "auc": 0.586,
+          "auc_ci": [
+            0.477,
+            0.692
+          ],
+          "p": 0.0615,
+          "separation": {
+            "n_columns": 410,
+            "accuracy": 0.729,
+            "chance": 0.419,
+            "above_chance": 0.311,
+            "above_chance_ci": [
+              0.265,
+              0.355
+            ]
+          },
+          "reference": {
+            "auc_number_of_columns_written": 0.614,
+            "auc_model_output_no_lens": 0.605
+          },
+          "localization_preview": {
+            "n": 55,
+            "names_a_wrong_column": 0.4,
+            "chance": 0.414
+          }
+        },
+        "qwen3.5-4b under label rule 1": {
+          "chosen": {
+            "lens": "jlens",
+            "layer": 30,
+            "method": "B",
+            "spelling": "combined"
+          },
+          "configs_tried": 248,
+          "cases": {
+            "config_half": [
+              75,
+              75
+            ],
+            "test_half": [
+              68,
+              68
+            ]
+          },
+          "config_half_auc": 0.7,
+          "auc": 0.585,
+          "auc_ci": [
+            0.487,
+            0.684
+          ],
+          "p": 0.0439,
+          "separation": {
+            "n_columns": 410,
+            "accuracy": 0.732,
+            "chance": 0.419,
+            "above_chance": 0.313,
+            "above_chance_ci": [
+              0.267,
+              0.357
+            ]
+          },
+          "reference": {
+            "auc_number_of_columns_written": 0.603,
+            "auc_model_output_no_lens": 0.594
+          },
+          "localization_preview": {
+            "n": 68,
+            "names_a_wrong_column": 0.588,
+            "chance": 0.484
+          }
+        },
+        "qwen3.5-4b swaps only": {
+          "chosen": {
+            "lens": "jlens",
+            "layer": 18,
+            "method": "A",
+            "spelling": "combined"
+          },
+          "configs_tried": 248,
+          "cases": {
+            "config_half": [
+              33,
+              33
+            ],
+            "test_half": [
+              34,
+              34
+            ]
+          },
+          "config_half_auc": 0.746,
+          "auc": 0.525,
+          "auc_ci": [
+            0.39,
+            0.659
+          ],
+          "p": 0.3655,
+          "separation": {
+            "n_columns": 410,
+            "accuracy": 0.476,
+            "chance": 0.419,
+            "above_chance": 0.057,
+            "above_chance_ci": [
+              0.007,
+              0.107
+            ]
+          },
+          "reference": {
+            "auc_number_of_columns_written": 0.551,
+            "auc_model_output_no_lens": 0.554
+          },
+          "localization_preview": {
+            "n": 34,
+            "names_a_wrong_column": 0.559,
+            "chance": 0.472
+          }
+        }
+      },
+      "too_few_cases": [],
+      "lens_quality": {
+        "qwen3.5-2b": {
+          "jlens": [
+            0.121,
+            0.095,
+            0.098,
+            0.092,
+            0.104,
+            0.095,
+            0.11,
+            0.129,
+            0.118,
+            0.102,
+            0.111,
+            0.156,
+            0.152,
+            0.205,
+            0.243,
+            0.534,
+            0.496,
+            0.514,
+            0.55,
+            0.791,
+            0.796,
+            0.788,
+            0.765,
+            0.68
+          ],
+          "logit": [
+            0.072,
+            0.074,
+            0.061,
+            0.062,
+            0.079,
+            0.064,
+            0.073,
+            0.08,
+            0.061,
+            0.075,
+            0.06,
+            0.079,
+            0.087,
+            0.129,
+            0.183,
+            0.478,
+            0.416,
+            0.436,
+            0.502,
+            0.789,
+            0.788,
+            0.786,
+            0.758,
+            0.68
+          ]
+        },
+        "qwen3.5-4b": {
+          "jlens": [
+            0.06,
+            0.054,
+            0.074,
+            0.058,
+            0.072,
+            0.083,
+            0.091,
+            0.101,
+            0.089,
+            0.111,
+            0.112,
+            0.121,
+            0.129,
+            0.136,
+            0.145,
+            0.15,
+            0.159,
+            0.172,
+            0.201,
+            0.319,
+            0.293,
+            0.313,
+            0.351,
+            0.759,
+            0.768,
+            0.763,
+            0.754,
+            0.844,
+            0.832,
+            0.815,
+            0.775,
+            0.717
+          ],
+          "logit": [
+            0.103,
+            0.101,
+            0.098,
+            0.063,
+            0.047,
+            0.034,
+            0.036,
+            0.051,
+            0.058,
+            0.063,
+            0.071,
+            0.083,
+            0.078,
+            0.074,
+            0.092,
+            0.105,
+            0.08,
+            0.12,
+            0.143,
+            0.341,
+            0.33,
+            0.304,
+            0.351,
+            0.759,
+            0.746,
+            0.752,
+            0.705,
+            0.804,
+            0.797,
+            0.763,
+            0.786,
+            0.717
+          ],
+          "jpp": [
+            0.074,
+            0.069,
+            0.072,
+            0.078,
+            0.067,
+            0.062,
+            0.1,
+            0.089,
+            0.096,
+            0.101,
+            0.105,
+            0.109,
+            0.114,
+            0.125,
+            0.132,
+            0.149,
+            0.152,
+            0.15,
+            0.143,
+            0.23,
+            0.243,
+            0.279,
+            0.313,
+            0.75,
+            0.73,
+            0.707,
+            0.737,
+            0.826,
+            0.83,
+            0.824,
+            0.783,
+            0.717
+          ],
+          "rlens": [
+            0.049,
+            0.054,
+            0.056,
+            0.056,
+            0.076,
+            0.069,
+            0.076,
+            0.083,
+            0.089,
+            0.098,
+            0.098,
+            0.103,
+            0.127,
+            0.129,
+            0.127,
+            0.158,
+            0.154,
+            0.178,
+            0.185,
+            0.275,
+            0.279,
+            0.297,
+            0.335,
+            0.755,
+            0.737,
+            0.745,
+            0.739,
+            0.835,
+            0.833,
+            0.799,
+            0.772,
+            0.717
+          ]
+        }
+      },
+      "decision": {
+        "better_model": "qwen3.5-2b",
+        "checks": {
+          "held-out AUC >= 0.6": true,
+          "permutation p < 0.05": true,
+          "table separation >= chance + 10%": true
+        },
+        "verdict": "GO",
+        "wrong_column_cases": 369,
+        "enough_cases": true
+      },
+      "labels": {
+        "qwen3.5-2b": {
+          "questions": 2400,
+          "correct": 1204,
+          "other_wrong": 459,
+          "wrong_column": 369,
+          "invalid": 367,
+          "gold_failed": 1,
+          "crashed on a column that doesn't exist": 277,
+          "wrong_column under rule 1": 542,
+          "wrong_column that are swaps": 177
+        },
+        "qwen3.5-4b": {
+          "questions": 2400,
+          "correct": 1772,
+          "invalid": 129,
+          "other_wrong": 385,
+          "wrong_column": 113,
+          "gold_failed": 1,
+          "crashed on a column that doesn't exist": 95,
+          "wrong_column under rule 1": 143,
+          "wrong_column that are swaps": 67
+        }
+      }
+    },
+    "check_after_the_result": {
+      "status": "exploratory, done after seeing the result; it does not change the verdict",
+      "why": "The warning score is the largest gap over a query's written columns, so it tends to rise with the number of columns. Wrong-column queries write more of them, and the matching was on difficulty, not on column count.",
+      "method": "Same test-half cases, but each written column's gap replaced by independent random noise (standard normal), score = the largest; 400 repeats, seed 0. Real gaps within a query are correlated, so this is a guide, not an exact null.",
+      "mean_columns_written_test_half": {
+        "qwen3.5-2b": {
+          "wrong": 5.11,
+          "correct": 3.12
+        },
+        "qwen3.5-4b": {
+          "wrong": 3.95,
+          "correct": 3.25
+        }
+      },
+      "auc_of_pure_noise": {
+        "qwen3.5-2b": {
+          "mean": 0.621,
+          "range_95": [
+            0.57,
+            0.67
+          ],
+          "observed": 0.623
+        },
+        "qwen3.5-4b": {
+          "mean": 0.543,
+          "range_95": [
+            0.439,
+            0.645
+          ],
+          "observed": 0.584
+        }
+      },
+      "reading": "The 2B's held-out AUC is no higher than noise would give with these column counts, so it is not evidence of a wrong-column signal. The permutation test does not catch this, because it does not hold column count fixed."
+    }
+  }
+}
