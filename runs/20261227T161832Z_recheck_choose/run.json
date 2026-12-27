@@ -1,0 +1,117 @@
+{
+  "name": "recheck_choose",
+  "started_utc": "20261227T161832Z",
+  "git": {
+    "commit": "d9760765e8a416ce71b451b34678fadfb99b2feb",
+    "dirty": false
+  },
+  "python": "3.11.7",
+  "versions": {
+    "torch": "2.16.0+cpu",
+    "transformers": "5.27.1",
+    "pyarrow": "27.0.0",
+    "numpy": "2.4.6"
+  },
+  "config": {
+    "model": "qwen3.5-2b",
+    "questions": 2400,
+    "bars": [
+      0.6,
+      0.03
+    ],
+    "min_other_questions": 5,
+    "status": "exploratory: chooses the setup"
+  },
+  "results": {
+    "setups_tried": 184,
+    "check1": {
+      "setup": {
+        "lens": "jlens",
+        "layer": 2,
+        "method": "B",
+        "spelling": "space"
+      },
+      "on_all_old_questions": {
+        "queries": 167,
+        "databases": 57,
+        "wrong_above_gold": 0.571,
+        "ci": [
+          0.496,
+          0.633
+        ],
+        "word_matching": 0.278
+      },
+      "preview": {
+        "setup": {
+          "lens": "jlens",
+          "layer": 2,
+          "method": "B",
+          "spelling": "space"
+        },
+        "queries": 89,
+        "databases": 32,
+        "wrong_above_gold": 0.527,
+        "ci": [
+          0.41,
+          0.628
+        ],
+        "word_matching": 0.32
+      },
+      "model_output": 0.386,
+      "best_random": 0.605
+    },
+    "check2": {
+      "setup": {
+        "lens": "logit",
+        "layer": 13,
+        "method": "A",
+        "spelling": "space"
+      },
+      "weights": {
+        "words": 2.5857191629318526,
+        "lens": 1.1404395414361364
+      },
+      "on_all_old_questions": {
+        "queries": 258,
+        "databases": 64,
+        "word_matching": 0.812,
+        "with_lens": 0.855,
+        "gain": 0.043,
+        "gain_ci": [
+          0.015,
+          0.07
+        ],
+        "lens_alone": 0.573
+      },
+      "preview": {
+        "setup": {
+          "lens": "jlens",
+          "layer": 21,
+          "method": "A",
+          "spelling": "combined"
+        },
+        "queries": 141,
+        "databases": 36,
+        "word_matching": 0.794,
+        "with_lens": 0.824,
+        "gain": 0.031,
+        "gain_ci": [
+          -0.015,
+          0.077
+        ],
+        "lens_alone": 0.712
+      },
+      "model_output_gain": 0.023,
+      "best_random_gain": 0.034
+    },
+    "cases": {
+      "with_a_comparison": 315,
+      "with_enough_other_questions": 297
+    },
+    "unnamed_tables": {
+      "columns": 23,
+      "accuracy": 0.13,
+      "chance": 0.451
+    }
+  }
+}
