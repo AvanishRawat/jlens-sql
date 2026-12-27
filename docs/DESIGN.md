@@ -251,6 +251,7 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-27 | Run the [pilot re-check](RECHECK.md) before the full study: two checks inside the same query, 2B only, bars of 60% and 3 points over word matching, and a narrower study if only one passes. The pilot's official GO is still reported | The audit found that a random lens passes the pilot's AUC bar 71% of the time on the 2B, and word matching beats the lens on both pilot checks | Acting on the GO; pivoting right away; both models; stricter bars; requiring both checks |
 | 2026-12-25 | Add a second, stricter wrong-column result ("swaps only"): the query misses a column gold needs and uses a different one. The main label and the go/no-go rule stay the same | In the blind check, 20 of 40 wrong-column labels were clear column mistakes: 13 of 19 swaps, 7 of 21 others. Decided before any lens result was seen | Only the main label; changing the main label |
 | 2026-12-25 | Claude does the pilot's blind label hand-check, and it is reported as Claude's, not a human's | It is slow manual work, and Avi judged Claude better at it | Avi checking the labels |
 | 2026-12-25 | Thinking mode is decided after the pilot's go/no-go | It uses scarce GPU time and doesn't affect the go/no-go | Testing it before the go/no-go |
