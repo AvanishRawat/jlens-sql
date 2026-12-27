@@ -1,0 +1,90 @@
+{
+  "name": "pilot_audit",
+  "config": {
+    "input": "the generations, labels and report behind runs/20261227_pilot_read",
+    "done_by": "Claude (Opus 5.6), at Avi's request",
+    "status": "exploratory, done after seeing the result. The official verdict (GO) is unchanged",
+    "uses_lens_scores": false
+  },
+  "method": {
+    "random lens": "every schema column gets an independent standard normal score; the real warning score (best unused column minus lowest written column) is computed on the same test-half cases; 300 repeats, seed 0",
+    "question words": "a column's score is the share of its name's words found in the question, plus the same for its table name; then the real warning score",
+    "same column count": "AUC over wrong/correct pairs with the same number of written columns",
+    "table separation": "the pilot's own items; a cheap rule is right if it picks the written table, and ties count as a share"
+  },
+  "results": {
+    "warning_auc_test_half": {
+      "qwen3.5-2b": {
+        "lens": 0.623,
+        "random_lens": {
+          "mean": 0.615,
+          "range_95": [
+            0.566,
+            0.662
+          ],
+          "share_at_or_above_0.60": 0.71
+        },
+        "question_words": 0.756,
+        "columns_written": 0.76,
+        "schema_columns": 0.633
+      },
+      "qwen3.5-4b": {
+        "lens": 0.584,
+        "random_lens": {
+          "mean": 0.575,
+          "range_95": [
+            0.477,
+            0.658
+          ],
+          "share_at_or_above_0.60": 0.31
+        },
+        "question_words": 0.634,
+        "columns_written": 0.614,
+        "schema_columns": 0.644
+      }
+    },
+    "same_column_count_auc": {
+      "qwen3.5-2b": {
+        "random_lens": 0.553,
+        "question_words": 0.648,
+        "schema_columns": 0.653
+      },
+      "qwen3.5-4b": {
+        "random_lens": 0.545,
+        "question_words": 0.59,
+        "schema_columns": 0.627
+      }
+    },
+    "table_separation_accuracy": {
+      "qwen3.5-2b": {
+        "lens": 0.553,
+        "chance": 0.432,
+        "first_listed_table": 0.525,
+        "table_name_in_question": 0.799,
+        "columns": 219,
+        "queries": 173,
+        "databases": 33
+      },
+      "qwen3.5-4b": {
+        "lens": 0.732,
+        "chance": 0.419,
+        "first_listed_table": 0.505,
+        "table_name_in_question": 0.788,
+        "columns": 410,
+        "queries": 304,
+        "databases": 35
+      }
+    },
+    "model_choice": "The 2B was chosen on a config-half AUC of 0.703 against 0.696. The 4B fails the rule (AUC 0.584, p 0.068).",
+    "next_column_accuracy": "The model's own output scores 0.68 (2B) and 0.717 (4B) only because a name's score averages all its tokens at one position, and 63% and 68% of written names have several. The token the model wrote starts the right name every time, so the lenses do not beat the model's output here.",
+    "score_direction": "The warning score expects an unused column to look better than the wrong one. H1 expects the wrong column to rank above the gold one. These point opposite ways, so the localization preview does not test H1.",
+    "no_problem_found": [
+      "126 of 126 tests pass",
+      "AUC function matches a separate rank-based calculation",
+      "no database is in both halves",
+      "difficulty matched exactly in the test half",
+      "no text before the SQL differs between groups"
+    ]
+  },
+  "reading": "The warning AUC and the 2B's table separation are not evidence that the lens adds anything: a random lens matches the first and a word-matching rule beats both. Matching on column count alone is not enough, because schema size also moves the score."
+}
