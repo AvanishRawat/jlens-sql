@@ -1,0 +1,81 @@
+{
+  "name": "lead_name_check",
+  "note": "Exploratory, before the follow-up plan was approved. Asks whether the lead at the name's last token could come from the name itself. Already-used build questions, qwen3.5-2b. No activations involved.",
+  "git_commit": "8f0e670",
+  "seed": 42,
+  "queries": 457,
+  "free_signals": {
+    "value": 0.876,
+    "ci": [
+      0.848,
+      0.903
+    ]
+  },
+  "method": "One-hot features in place of the vectors, same nested 5 folds and regression as jlsql.probe. Penalties 0.01 to 100; the best is shown, which flatters them.",
+  "gain_over_free_signals": {
+    "words_in_the_name": {
+      "best_gain": -0.004,
+      "ci": [
+        -0.013,
+        0.003
+      ]
+    },
+    "words_and_whole_name": {
+      "best_gain": -0.004,
+      "ci": [
+        -0.009,
+        -0.001
+      ]
+    },
+    "part_of_the_query": {
+      "best_gain": 0.003,
+      "ci": [
+        -0.002,
+        0.008
+      ]
+    },
+    "data_type": {
+      "best_gain": 0.0,
+      "ci": [
+        -0.004,
+        0.003
+      ]
+    },
+    "all_together": {
+      "best_gain": -0.002,
+      "ci": [
+        -0.008,
+        0.004
+      ]
+    }
+  },
+  "part_of_the_query_and_mention_count_as_plain_signals": {
+    "gain": 0.0,
+    "ci": [
+      -0.013,
+      0.014
+    ]
+  },
+  "chance_of_passing_on_tune": {
+    "basis": "standard error 1.45 points on 457 queries, from the lead's interval 1.5 to 7.2, scaled to 228 queries (2.06); normal approximation, same clustering assumed",
+    "bar_3_and_95_interval_above_0": {
+      "0": 0.02,
+      "1": 0.07,
+      "2.3": 0.2,
+      "3": 0.31,
+      "4.6": 0.61,
+      "6": 0.83,
+      "7": 0.93
+    },
+    "bar_3_and_one_sided_95": {
+      "0": 0.05,
+      "1": 0.12,
+      "2.3": 0.3,
+      "3": 0.43,
+      "4.6": 0.72,
+      "6": 0.9,
+      "7": 0.96
+    }
+  },
+  "reading": "Names, types and position don't explain the lead. Scrambled labels and layer 0 still need the model."
+}
