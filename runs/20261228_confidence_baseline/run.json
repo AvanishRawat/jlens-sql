@@ -1,0 +1,55 @@
+{
+  "name": "confidence_baseline",
+  "note": "Exploratory. Measures free signals on already-used build questions, to set what a trained probe would have to beat. No probe and no lens layer is involved.",
+  "source": "saved reads of the pilot's first 2,400 questions and the 1,501 re-check questions, qwen3.5-2b, code at c48e6aa",
+  "method": "right vs wrong columns in the same query, each query counted once; confidence is the log-probability of the column's name at its first mention, from the model's last layer; combined weights fitted with 5-fold cross-validation by database, seed 42",
+  "cases": {
+    "with_right_and_wrong": 457,
+    "usable": 453,
+    "first_2400": 274,
+    "recheck": 179,
+    "databases": 93
+  },
+  "word_matching": {
+    "value": 0.819,
+    "ci": [
+      0.792,
+      0.846
+    ]
+  },
+  "confidence_alone": {
+    "first_mention": {
+      "value": 0.645,
+      "ci": [
+        0.59,
+        0.693
+      ]
+    },
+    "least_sure_mention": {
+      "value": 0.664,
+      "ci": [
+        0.609,
+        0.717
+      ]
+    }
+  },
+  "both": {
+    "first_mention": {
+      "value": 0.85,
+      "gain": 0.031,
+      "gain_ci": [
+        0.012,
+        0.048
+      ]
+    },
+    "least_sure_mention": {
+      "value": 0.849,
+      "gain": 0.031,
+      "gain_ci": [
+        0.013,
+        0.047
+      ]
+    }
+  },
+  "known_gap": "mentions are matched by column name only, so same-named columns in different tables share a confidence"
+}
