@@ -141,3 +141,56 @@ def test_raw_scores_are_in_the_order_of_the_setups(tmp_path):
 def test_check1_is_per_query_and_setup():
     cases, scores = planted(6, 0)
     assert check1_values(cases, scores).shape == (6, len(SETUPS))
+
+
+@pytest.mark.skipif(not data.SPIDER.exists(), reason="run scripts/prepare_spider.py first")
+def test_fresh_questions_share_nothing_with_the_pilot():
+    from jlsql import pilot
+    old, fresh = pilot.pilot_questions(2400), recheck.fresh_questions()
+    assert len(fresh) == 1501 and not {q.qid for q in old} & {q.qid for q in fresh}
+    assert not {recheck.sql_key(q.db_id, q.gold_sql) for q in old} & {recheck.sql_key(q.db_id, q.gold_sql) for q in fresh}
+
+
+@pytest.mark.gpt2
+@pytest.mark.skipif(not data.SPIDER.exists(), reason="run scripts/prepare_spider.py first")
+def test_fresh_run_on_gpt2_with_a_disconnect(tmp_path, monkeypatch, capsys):
+    from test_pilot import Disconnect, swap_column
+
+    from jlsql import pilot
+    from jlsql.generate import Generation, encode
+    from jlsql.models import load_tokenizer
+    from jlsql.prompt import build_prompt
+
+    tok, schemas, questions, script = load_tokenizer("gpt2"), data.load_schemas(), [], {}
+    for q in recheck.fresh_questions():
+        text, broken = build_prompt(tok, schemas[q.db_id], q.question, thinking=False).text, swap_column(q, schemas[q.db_id])
+        if broken and len(tok(text)["input_ids"]) < 250:
+            script[text] = broken if len(questions) % 2 else q.gold_sql
+            questions.append(q)
+        if len(questions) == 8:
+            break
+    calls = {"n": 0}
+
+    def scripted(model, prompt, **_):
+        calls["n"] += 1
+        if calls["n"] == 5:
+            raise Disconnect
+        sql = script[prompt.text]
+        return Generation(encode(model.tokenizer, prompt.text, 8192)[0], model.tokenizer(" " + sql)["input_ids"], " " + sql, sql, 0, True)
+
+    monkeypatch.setattr(pilot, "generate_sql", scripted)
+    monkeypatch.setattr(recheck, "fresh_questions", lambda: questions)
+    with pytest.raises(Disconnect):
+        recheck.run_fresh(tmp_path, key="gpt2", device="cpu")
+    with pytest.raises(ValueError, match="no SQL yet"):
+        recheck.fresh_records(tmp_path / "recheck_gpt2")
+    run_dir = recheck.run_fresh(tmp_path, key="gpt2", device="cpu")
+    records = recheck.fresh_records(run_dir)
+    wanted = {c.qid for c in recheck.cases_of(records)}
+    assert len(records) == 8 and calls["n"] == 9 and wanted
+    files = list((run_dir / "scores").iterdir())
+    assert {f.name.split(".")[0] for f in files} == wanted and len(files) == 2 * len(wanted)
+    assert "No result is shown" in capsys.readouterr().out
+    files[0].unlink()
+    with pytest.raises(ValueError, match="read yet"):
+        recheck.fresh_records(run_dir)

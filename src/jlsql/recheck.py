@@ -13,14 +13,18 @@ from pathlib import Path
 
 import numpy as np
 
+from jlsql import pilot
 from jlsql.analysis import FORMS_COMPARED, METHODS, SEED, SHARED_LENSES, separation_items
-from jlsql.data import Schema, load_schemas
+from jlsql.config import load_pinned, open_run
+from jlsql.data import Question, Schema, load_schemas
+from jlsql.labeler import RULE
 from jlsql.links import Links, real_uses
 from jlsql.models import load_tokenizer
 from jlsql.readout import Scores, column_scores, make_candidates
-from jlsql.store import load_scores
+from jlsql.store import is_done, load_scores
 
 PLAN_BAR, GAIN_BAR, MIN_OTHERS = 0.60, 0.03, 5  # set by Avi on 2026-12-27, before any re-check score
+MODEL, OLD_QUESTIONS = "qwen3.5-2b", 2400
 
 
 # --- word matching, the cheap rival ---------------------------------------------------------
@@ -99,9 +103,13 @@ def raw_scores(run_dir: Path, model_key: str, records: list[dict], lenses=SHARED
     return all_setups(lenses, n_layers), out
 
 
-def same_sql(r: dict) -> tuple[str, str]:
+def sql_key(db_id: str, gold_sql: str) -> tuple[str, str]:
     """Spider asks the same thing in several ways; those rephrasings share their gold SQL."""
-    return r["db_id"], re.sub(r"\s+", " ", r["gold_sql"].lower().strip(" ;"))
+    return db_id, re.sub(r"\s+", " ", gold_sql.lower().strip(" ;"))
+
+
+def same_sql(r: dict) -> tuple[str, str]:
+    return sql_key(r["db_id"], r["gold_sql"])
 
 
 def remove_habit(raw: dict, pool_raw: dict, records: dict[str, dict], qids) -> dict:
@@ -308,3 +316,50 @@ def unnamed_tables(records: list[dict], raw: dict, setups: list[tuple], setup: d
                 chance.append(1 / len(same))
     return {"columns": len(hit), "accuracy": round(float(np.mean(hit)), 3) if hit else None,
             "chance": round(float(np.mean(chance)), 3) if hit else None}
+
+
+# --- step 2: fresh questions, on the GPU -----------------------------------------------------
+
+def fresh_questions() -> list[Question]:
+    """Build questions the pilot never used, without rephrasings of ones it did."""
+    everything = pilot.pilot_questions()
+    used = {sql_key(q.db_id, q.gold_sql) for q in everything[:OLD_QUESTIONS]}
+    return [q for q in everything[OLD_QUESTIONS:] if sql_key(q.db_id, q.gold_sql) not in used]
+
+
+def cases_of(records: list[dict]) -> list[Case]:
+    schemas = load_schemas()
+    return [c for r in records if (c := make_case(schemas[r["db_id"]], r))]
+
+
+def run_fresh(root: Path, *, key: str = MODEL, device: str = "cuda") -> Path:
+    """Write SQL for every fresh question, then read the internals of the queries the two checks
+    need. Safe to call again after a disconnect. Prints counts only, never a result: the labels
+    are checked blind first."""
+    from jlsql.lens import load_lens
+    from jlsql.models import load_model
+
+    pinned = load_pinned()
+    config = {"model": pinned["models"][key]["id"], "model_revision": pinned["models"][key]["revision"],
+              "lenses": list(SHARED_LENSES), "seed": pinned["seed"], "generation": pinned["generation"], "label_rule": RULE}
+    run_dir = open_run(f"recheck_{key}", config, root)
+    m = load_model(key, device=device)
+    print("1 of 2: writing SQL")
+    records = pilot.generate_stage(m, run_dir, questions=fresh_questions())
+    wanted = {c.qid for c in cases_of(records)}
+    print("\n2 of 2: reading the internals")
+    pilot.readout_stage(m, run_dir, [r for r in records if r["qid"] in wanted], [load_lens(m, name) for name in SHARED_LENSES])
+    print(f"\nDone: {len(records)} questions written, {len(wanted)} queries read. No result is shown here on purpose.")
+    return run_dir
+
+
+def fresh_records(run_dir: Path) -> list[dict]:
+    """The finished fresh run. Refuses a partial one, so nobody can peek and then add questions."""
+    records = {r["qid"]: r for r in pilot.load_records(run_dir)}
+    questions = fresh_questions()
+    if missing := [q.qid for q in questions if q.qid not in records]:
+        raise ValueError(f"{len(missing)} of {len(questions)} fresh questions have no SQL yet; finish the run first")
+    records = [records[q.qid] for q in questions]
+    if unread := [c.qid for c in cases_of(records) if not is_done(run_dir, c.qid, list(SHARED_LENSES))]:
+        raise ValueError(f"{len(unread)} queries haven't been read yet; finish the run first")
+    return records
