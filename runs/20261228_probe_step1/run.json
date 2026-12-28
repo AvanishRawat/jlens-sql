@@ -1,0 +1,173 @@
+{
+  "name": "probe_qwen3.5-2b",
+  "config": {
+    "model": "Qwen/Qwen3.5-2B",
+    "model_revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "seed": 42,
+    "folds": 5,
+    "penalties": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "free_signals": [
+      "word_match",
+      "confidence",
+      "is_key",
+      "shared_name",
+      "place_in_query"
+    ],
+    "shuffles": 10,
+    "bar": 0.03
+  },
+  "sessions": [
+    {
+      "started_utc": "20261228T223231Z",
+      "git": {
+        "commit": "ef4f6dc460313aa206e9deb18638dc3a98f1f99e",
+        "dirty": false
+      },
+      "python": "3.13.18",
+      "versions": {
+        "torch": "2.14.1+cu130",
+        "transformers": "5.27.1",
+        "pyarrow": "23.0.1",
+        "numpy": "2.4.6"
+      }
+    }
+  ],
+  "results": {
+    "queries": 457,
+    "databases": 93,
+    "pairs": 1240,
+    "free_signals": {
+      "value": 0.876,
+      "ci": [
+        0.848,
+        0.903
+      ]
+    },
+    "chosen": {
+      "layer": 18,
+      "penalty": 0.1,
+      "place": "before"
+    },
+    "with_probe": {
+      "value": 0.896,
+      "ci": [
+        0.869,
+        0.921
+      ]
+    },
+    "gain": {
+      "value": 0.0207,
+      "ci": [
+        0.004,
+        0.036
+      ]
+    },
+    "bar": 0.03,
+    "go_to_step_3": false,
+    "not_part_of_the_decision": {
+      "gain_if_each_fold_had_no_say_in_the_choice": {
+        "value": 0.01,
+        "ci": [
+          -0.007,
+          0.026
+        ]
+      },
+      "probe_alone": {
+        "value": 0.826,
+        "ci": [
+          0.795,
+          0.856
+        ]
+      },
+      "best_gain_with_right_and_wrong_swapped_at_random": [
+        0.0003,
+        0.0008,
+        0.0011,
+        0.002,
+        0.0027,
+        0.0038,
+        0.0055,
+        0.0061,
+        0.0076,
+        0.0079
+      ],
+      "best_gain_on_layer_0": -0.002,
+      "gain_at_the_names_last_token": {
+        "value": 0.046,
+        "ci": [
+          0.015,
+          0.072
+        ]
+      },
+      "whole_query": {
+        "wrong": 457,
+        "correct": 421,
+        "auc_free": 0.842,
+        "auc_with_probe": 0.853,
+        "gain_ci": [
+          0.005,
+          0.018
+        ]
+      },
+      "best_gain_by_layer": {
+        "1": -0.0013,
+        "2": 0.0016,
+        "3": -0.0006,
+        "4": 0.0002,
+        "5": 0.0011,
+        "6": 0.0005,
+        "7": 0.0014,
+        "8": 0.0003,
+        "9": -0.0018,
+        "10": -0.0035,
+        "11": 0.0016,
+        "12": 0.0012,
+        "13": 0.006,
+        "14": 0.0117,
+        "15": 0.0178,
+        "16": 0.0126,
+        "17": 0.0178,
+        "18": 0.0207,
+        "19": 0.0181,
+        "20": 0.0194,
+        "21": 0.0186,
+        "22": 0.0162,
+        "23": 0.0185
+      }
+    },
+    "queries_read": {
+      "compared": 457,
+      "correct": 457,
+      "dropped_because_a_column_could_not_be_traced": 0
+    }
+  },
+  "checked_afterwards": {
+    "free_signals_recomputed_with_separate_code": 0.876,
+    "limit": "The probe's own gains can't be recomputed locally, because the vectors were never stored.",
+    "lens_at_the_same_position": {
+      "note": "best layer picked on the same questions, method B, spelling space, last layer left out",
+      "jlens": {
+        "layer": 20,
+        "gain": 0.002,
+        "ci": [
+          -0.001,
+          0.005
+        ]
+      },
+      "logit": {
+        "layer": 20,
+        "gain": 0.001,
+        "ci": [
+          -0.001,
+          0.004
+        ]
+      }
+    }
+  },
+  "reading": "Step 1 missed its bar (2.1 of 3 points), so by the approved rule the final check is not run. The gain at the name's last token (4.6) is over 3 points, but it was fixed in advance as not deciding, it reads after the column is written, and it had no swapped-label control. It is a lead, not a result."
+}

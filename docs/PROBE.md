@@ -129,3 +129,26 @@ Each recommended option was approved. The first three change sections of [DESIGN
   (about 1.5 GB at most), and only the probe's weights and scores are saved. *Alternative: save them, so new ideas
   need no GPU, but that also makes it easy to keep trying until something works.*
 - [x] **Stopping rule.** Stop after step 1 if it misses the bar, and no third method.
+
+## Result of step 1 (2026-12-28)
+
+**Stop.** The best probe gained 2.1 points and the bar was 3, so step 3 is not run and tune stays unused.
+
+| On 457 queries, 93 databases | Picks the wrong column out | 95% interval |
+| --- | --- | --- |
+| Free signals | 87.6% | 84.8% to 90.3% |
+| Probe alone (layer 18) | 82.6% | 79.5% to 85.6% |
+| Free signals and probe | 89.6% | 86.9% to 92.1% |
+| **Best gain** | **+2.1 points** | 0.4 to 3.6 |
+
+Not part of the decision:
+
+- The probe does pick something up: with right and wrong swapped at random, the best gain was at most 0.8 points in
+  10 tries, and gains only appear from layer 13 on. But picking the best of 92 setups flatters it. When each fold has
+  no say in the choice, the gain is 1.0 point (-0.7 to 2.6).
+- The lens at the same position gains 0.2 points at best.
+- Read at the name's last token, the probe gains **4.6 points** (1.5 to 7.2), over the bar. It doesn't change the
+  decision: this reading was fixed in advance as not deciding, it comes after the column is written, and it had no
+  swapped control. It is a lead for later work, not a result.
+
+Log: `runs/20261228_probe_step1`.
