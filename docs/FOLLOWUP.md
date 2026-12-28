@@ -1,7 +1,7 @@
 # Follow-up: one test of the last-token lead
 
-*Drafted by Claude on 2026-12-28. **Not approved yet.** Nothing here has been run, except the check under "What is already
-known", which used old questions only.*
+*Drafted by Claude and approved by Avanish on 2026-12-28, before any of its steps had been run. The check under "What is
+already known" used old questions only.*
 
 ## Why
 
@@ -42,6 +42,9 @@ before the query runs.
 3. **Test once on tune** (37 databases never used). Write SQL for its 1,943 usable questions and score the queries that
    have a right and a wrong column, about 230. No result is shown on Colab. The labels are judged blind, and then the
    result is computed once.
+
+**Settled while building step 1, on 2026-12-28, before running it:** the layer 0 probe gets the best of four penalties
+(0.01, 0.1, 1, 10), which makes it harder to beat, while layer 18 keeps its one fixed penalty.
 
 ## What each result means
 
@@ -85,14 +88,16 @@ that it is cheap, and it replaces a loose end with a number from new databases.
 - It compares columns in queries that are known to have a mistake. Passing would not make it a working detector.
 - The limits in the [write-up](WRITEUP.md#limits) apply here too: one small model, one public dataset, imperfect labels.
 
-## For Avanish to decide
+## Decided by Avanish on 2026-12-28
 
-- [ ] **Run it at all.** Recommended: yes, given the cost. *Alternative: leave it as an untested lead in the write-up.*
-- [ ] **Bar.** Recommended: 3 points with the 95% interval above 0, the same as before. *Alternative: count only the
+Each recommended option was approved.
+
+- [x] **Run it at all.** Recommended: yes, given the cost. *Alternative: leave it as an untested lead in the write-up.*
+- [x] **Bar.** Recommended: 3 points with the 95% interval above 0, the same as before. *Alternative: count only the
   lower side (one-sided 95%). A true 4.6 would then pass 72% of the time, but a true 0 would pass 5% of the time, and
   it is a looser rule than the main study's.*
-- [ ] **Step 1's three conditions,** including the layer 0 one. *Alternative: skip step 1's checks and go straight to
+- [x] **Step 1's three conditions,** including the layer 0 one. *Alternative: skip step 1's checks and go straight to
   tune. That saves little and could waste the only unused databases.*
-- [ ] **Labels.** Recommended: Claude judges all of them blind, and Avanish judges 20 at random without seeing Claude's
+- [x] **Labels.** Recommended: Claude judges all of them blind, and Avanish judges 20 at random without seeing Claude's
   answers. How often the two agree is reported. *Alternative: Claude only, as before.*
-- [ ] **Stopping rule.** One try, no extension, and the modelling ends either way.
+- [x] **Stopping rule.** One try, no extension, and the modelling ends either way.

@@ -40,7 +40,7 @@ python scripts/prepare_spider.py  # checks the hash, unpacks the train questions
 pytest                            # first run downloads gpt2 (about 550 MB)
 ```
 
-The GPU work runs on free Colab: first [00_setup_check.ipynb](notebooks/00_setup_check.ipynb), then [01_pilot.ipynb](notebooks/01_pilot.ipynb), then [02_recheck.ipynb](notebooks/02_recheck.ipynb), then [03_probe_train.ipynb](notebooks/03_probe_train.ipynb).
+The GPU work runs on free Colab: first [00_setup_check.ipynb](notebooks/00_setup_check.ipynb), then [01_pilot.ipynb](notebooks/01_pilot.ipynb), then [02_recheck.ipynb](notebooks/02_recheck.ipynb), then [03_probe_train.ipynb](notebooks/03_probe_train.ipynb). [04_lead_check.ipynb](notebooks/04_lead_check.ipynb) starts the [follow-up](docs/FOLLOWUP.md).
 
 ## Layout
 

@@ -130,20 +130,18 @@ def test_noise_gives_no_real_gain(no_detection):
     assert abs(np.mean(honest)) < 0.02 and np.mean([g["gain"]["value"] for g in gains]) < 0.03
 
 
-@pytest.mark.gpt2
-@pytest.mark.skipif(not data.SPIDER.exists(), reason="run scripts/prepare_spider.py first")
-def test_step1_on_gpt2(tmp_path, capsys):
+def gpt2_records(m) -> list[dict]:
+    """Real questions, each with its gold SQL and a copy with one column swapped for a wrong one."""
     from dataclasses import asdict
 
     from test_pilot import swap_column
 
     from jlsql import pilot
     from jlsql.labeler import label_query
-    from jlsql.models import load_model
     from jlsql.prompt import build_prompt
     from jlsql.sqlrun import db_path
 
-    m, schemas, records, seen = load_model("gpt2"), data.load_schemas(), [], {}
+    schemas, records, seen = data.load_schemas(), [], {}
     for q in pilot.pilot_questions():
         prompt, broken = build_prompt(m.tokenizer, schemas[q.db_id], q.question, thinking=False).text, swap_column(q, schemas[q.db_id])
         n = len(m.tokenizer(prompt)["input_ids"])
@@ -156,6 +154,17 @@ def test_step1_on_gpt2(tmp_path, capsys):
                             "prompt_tokens": n, "thinking": False, **asdict(label_query(db_path(q.db_id), schemas[q.db_id], sql, q.gold_sql))})
         if len(records) >= 120:
             break
+    return records
+
+
+@pytest.mark.gpt2
+@pytest.mark.skipif(not data.SPIDER.exists(), reason="run scripts/prepare_spider.py first")
+def test_step1_on_gpt2(tmp_path, capsys):
+    from jlsql.models import load_model
+    from jlsql.prompt import build_prompt
+
+    m, schemas = load_model("gpt2"), data.load_schemas()
+    records = gpt2_records(m)
     items, counts = probe.pick_queries(records, m.tokenizer)
     assert counts["compared"] >= 10 and counts["correct"] >= 10
 

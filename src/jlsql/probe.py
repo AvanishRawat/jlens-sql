@@ -343,15 +343,15 @@ def summary(values: np.ndarray, pairs: Pairs) -> dict:
     return {"value": round(float(values.mean()), 3), "ci": interval(values, pairs.dbs)}
 
 
-def final_probe(data: Data, pairs: Pairs, layer: int, penalty: float, device) -> dict:
+def final_probe(data: Data, pairs: Pairs, layer: int, penalty: float, device, place: str = "before") -> dict:
     """The chosen probe trained on everything, as weights for raw vectors, plus how to combine it."""
-    scale = scales(data.vectors["before"], data.rows)
-    d, K = pair_products(data.vectors["before"], scale, pairs, layer, device)
+    scale = scales(data.vectors[place], data.rows)
+    d, K = pair_products(data.vectors[place], scale, pairs, layer, device)
     amounts = fit_probes(K, set_weights(pairs, device), (penalty,))[:, 0]
     raw = (amounts @ d).cpu() / scale[layer].double()  # [hidden set, d]
     free = torch.as_tensor(data.free[pairs.right] - data.free[pairs.wrong])
     own = [hidden_sets().index((f,)) for f in pairs.fold]
-    x = data.vectors["before"][:, layer].double()
+    x = data.vectors[place][:, layer].double()
     held_out = ((raw @ x.T)[:, pairs.right] - (raw @ x.T)[:, pairs.wrong])[own, range(len(own))]
     alone, both = combine(free, held_out[None], torch.as_tensor(pairs.weight))
     return {"probe": raw[0].numpy(), "by_hidden_set": raw.numpy(), "free_only": alone.numpy(), "combined": both[0].numpy()}
