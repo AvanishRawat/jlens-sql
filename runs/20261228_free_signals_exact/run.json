@@ -1,0 +1,35 @@
+{
+  "name": "free_signals_exact",
+  "note": "Repeats runs/20261228_confidence_baseline with columns traced through table aliases and three plain facts added. Already-used build questions, qwen3.5-2b. No probe involved.",
+  "queries": 457,
+  "pairs": 1240,
+  "method": "as jlsql.probe.cross_validate: 5 folds by database, seed 42",
+  "word_match": {
+    "value": 0.82,
+    "ci": [
+      0.793,
+      0.848
+    ]
+  },
+  "confidence": {
+    "value": 0.646,
+    "ci": [
+      0.593,
+      0.696
+    ]
+  },
+  "word_match_and_confidence": {
+    "value": 0.849,
+    "ci": [
+      0.821,
+      0.876
+    ]
+  },
+  "all_five": {
+    "value": 0.873,
+    "ci": [
+      0.845,
+      0.901
+    ]
+  }
+}

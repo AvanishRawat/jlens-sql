@@ -98,6 +98,26 @@ def real_uses(schema: Schema, sql: str) -> tuple[set[int], set[str]] | None:
     return used, unknown
 
 
+def mentions(schema: Schema, sql: str) -> dict[int, list[tuple[int, int]]]:
+    """Where each column's name is written: column -> [(start, end) characters in sql], in order.
+    Aliases are followed, so T1.name and T2.name are told apart. Untraceable names are left out."""
+    tree = parse(sql)
+    if tree is None:
+        return {}
+    try:
+        scopes = {id(s.expression): s for s in traverse_scope(tree)}
+    except sqlglot.errors.SqlglotError:
+        return {}
+    index = {(c.table.lower(), c.name.lower()): i for i, c in enumerate(schema.columns)}
+    found = {}
+    for col in tree.find_all(exp.Column):
+        place = col.this.meta if isinstance(col.this, exp.Identifier) else {}
+        i = _resolve(scopes.get(id(col.parent_select)), col.table.lower(), col.name.lower(), index)
+        if i is not None and "start" in place:
+            found.setdefault(i, []).append((place["start"], place["end"] + 1))
+    return {i: sorted(places) for i, places in found.items()}
+
+
 def is_swap(schema: Schema, gold_sql: str, sql: str, gold, written, extra) -> bool:
     """For a wrong-column query: does it miss a column gold really uses AND use a different one?
 

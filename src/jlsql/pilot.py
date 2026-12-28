@@ -184,13 +184,19 @@ def select_cases(records: list[dict]) -> list[dict]:
     return cases
 
 
-def written_column_steps(tokenizer, record: dict, names: list[str]) -> tuple[list[tuple[int, str]], int]:
-    """Where each column name starts in the SQL: (index into new_ids of its first token, name).
-    Also returns the index just past the SQL's last token."""
+def token_ends(tokenizer, record: dict) -> tuple[int, list[int]]:
+    """Where the SQL starts in the reply, and where each reply token ends (both in characters)."""
     text, sql = record["text"], record["sql"]
     offset = len(tokenizer.decode(record["new_ids"][: record["sql_token_start"]]))
     offset = text.index(sql, max(offset - 5, 0))  # the first SQL token may begin with a space
-    ends = [len(tokenizer.decode(record["new_ids"][: i + 1])) for i in range(len(record["new_ids"]))]
+    return offset, [len(tokenizer.decode(record["new_ids"][: i + 1])) for i in range(len(record["new_ids"]))]
+
+
+def written_column_steps(tokenizer, record: dict, names: list[str]) -> tuple[list[tuple[int, str]], int]:
+    """Where each column name starts in the SQL: (index into new_ids of its first token, name).
+    Also returns the index just past the SQL's last token."""
+    sql = record["sql"]
+    offset, ends = token_ends(tokenizer, record)
     masked = re.sub(r"'[^']*'", lambda s: " " * len(s.group()), sql)
     steps = []
     for name in sorted({n.lower() for n in names}):

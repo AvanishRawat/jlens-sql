@@ -48,7 +48,7 @@ at the same position; detection across queries (does the query have a wrong colu
 column count in the baseline.
 
 **Controls:** the whole search repeated with right and wrong swapped at random, which should gain nothing, and a
-probe on layer 0, which mostly sees the name itself.
+probe on layer 0, which mostly sees the token before the name.
 
 ## Steps
 
@@ -61,6 +61,16 @@ probe on layer 0, which mostly sees the name itself.
 3. **Confirm once on tune (37 databases the study has never used).** Write SQL for its 1,943 usable questions and
    read the ones that count, about 230. Labels are judged blind before any score is computed. The result is
    computed once.
+
+**Settled while building step 1, on 2026-12-28, before any probe had read the model:**
+
+- With columns traced through table aliases and the three plain facts added, the free signals reach **87.3%**
+  (84.5% to 90.1%) on 457 queries, not 85%. The bar is still 3 points above them.
+- Four penalties are tried (0.01, 0.1, 1 and 10), a range set on made-up data. Layer 0 is a control and can't be
+  chosen.
+- The control swaps right and wrong for the vectors only, in training and in judging, and is repeated 10 times.
+  Swapping during training only let a real signal through in a test.
+- Because no vectors are stored, a disconnect means reading again from the start.
 
 ## Decision
 
