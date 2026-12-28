@@ -108,7 +108,7 @@ will be reported either way, and it won't change the conclusion above.
 
 ## How it was made
 
-Avi set the question and approved every plan, bar and stopping rule before the result it applied to. Claude Code wrote
+Avanish set the question and approved every plan, bar and stopping rule before the result it applied to. Claude Code wrote
 the code, drafted the re-check and probe plans and this page, ran the audit, and judged the labels. Decisions are logged
 in [DESIGN.md](DESIGN.md).
 

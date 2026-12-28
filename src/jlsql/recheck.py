@@ -23,7 +23,7 @@ from jlsql.models import load_tokenizer
 from jlsql.readout import Scores, column_scores, make_candidates
 from jlsql.store import is_done, load_scores
 
-PLAN_BAR, GAIN_BAR, MIN_OTHERS = 0.60, 0.03, 5  # set by Avi on 2026-12-27, before any re-check score
+PLAN_BAR, GAIN_BAR, MIN_OTHERS = 0.60, 0.03, 5  # set by Avanish on 2026-12-27, before any re-check score
 MODEL, OLD_QUESTIONS = "qwen3.5-2b", 2400
 
 

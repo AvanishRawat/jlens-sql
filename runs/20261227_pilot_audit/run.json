@@ -2,7 +2,7 @@
   "name": "pilot_audit",
   "config": {
     "input": "the generations, labels and report behind runs/20261227_pilot_read",
-    "done_by": "Claude (Opus 5.6), at Avi's request",
+    "done_by": "Claude (Opus 5.6), at Avanish's request",
     "status": "exploratory, done after seeing the result. The official verdict (GO) is unchanged",
     "uses_lens_scores": false
   },

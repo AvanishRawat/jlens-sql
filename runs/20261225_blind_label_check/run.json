@@ -3,7 +3,7 @@
   "config": {
     "label_rule": 2,
     "sample": "per model: 20 wrong_column, 8 correct, 8 other_wrong, 4 invalid, drawn at random (seed 20261225) from the questions after the first 800; the 4B had 1,768 of 2,400 written",
-    "judge": "Claude (Opus 5.6), at Avi's request. Not a human check",
+    "judge": "Claude (Opus 5.6), at Avanish's request. Not a human check",
     "blinding": "labels and model names hidden until all 80 verdicts were saved; no lens scores existed. The judge knew the mix of labels and how the rule works",
     "generation_commit": "195eea9"
   },

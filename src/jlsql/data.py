@@ -48,7 +48,7 @@ class Schema:
 def load_split(split: str, *, final_test: bool = False) -> list[Question]:
     """Return the questions of "pilot_pool", "pilot_extra", "build", "tune" or "test".
 
-    "test" is Spider dev. It raises unless final_test=True, which only Avi sets, once.
+    "test" is Spider dev. It raises unless final_test=True, which only Avanish sets, once.
     """
     if split == "test":
         if final_test is not True:

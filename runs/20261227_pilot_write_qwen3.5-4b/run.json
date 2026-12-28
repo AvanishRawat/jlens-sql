@@ -63,7 +63,7 @@
     }
   ],
   "results": {
-    "note": "Write step of the pilot: SQL written and labelled, no internals read yet. Written over the sessions above, resuming from saved files. Relabelling on Avi's laptop changes one query (train-02995, other_wrong to invalid): its older SQLite has no CONCAT. The label from Colab is kept.",
+    "note": "Write step of the pilot: SQL written and labelled, no internals read yet. Written over the sessions above, resuming from saved files. Relabelling on Avanish's laptop changes one query (train-02995, other_wrong to invalid): its older SQLite has no CONCAT. The label from Colab is kept.",
     "questions": 2400,
     "labels": {
       "correct": 1772,

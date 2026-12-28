@@ -1,6 +1,6 @@
 # Trained-probe study
 
-*Drafted by Claude and approved by Avi on 2026-12-28, before any probe had been trained. The baseline numbers come
+*Drafted by Claude and approved by Avanish on 2026-12-28, before any probe had been trained. The baseline numbers come
 from questions that were already used.*
 
 ## Why
@@ -108,11 +108,11 @@ All on a free T4, 2B only. Reading took 2.9 s per query and writing about 2 s pe
 
 - Same dataset and one model, so this says nothing about other models or real company databases.
 - In the last blind check, 93 of 110 labels were clear column mistakes. The rest weaken any real signal.
-- Claude writes the code and judges the labels. Avi checking 20 random labels would make that much easier to defend.
+- Claude writes the code and judges the labels. Avanish checking 20 random labels would make that much easier to defend.
 - Where a right and a wrong column share a name, the query's table aliases decide which mention is which. Queries
   where that fails are dropped and counted.
 
-## Decided by Avi on 2026-12-28
+## Decided by Avanish on 2026-12-28
 
 Each recommended option was approved. The first three change sections of [DESIGN.md](DESIGN.md) that are locked.
 

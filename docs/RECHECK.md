@@ -1,6 +1,6 @@
 # Pilot re-check
 
-*Drafted by Claude and approved by Avi on 2026-12-27, before the new checks had been run on any lens score. The
+*Drafted by Claude and approved by Avanish on 2026-12-27, before the new checks had been run on any lens score. The
 numbers below come from the generated SQL, the labels and the audit only.*
 
 ## Why
@@ -78,11 +78,11 @@ separation only where the question doesn't name the right table.
 
 ## Cost
 
-- Step 1: no GPU. It needs the score files on Avi's Drive (up to about 2 GB).
+- Step 1: no GPU. It needs the score files on Avanish's Drive (up to about 2 GB).
 - Step 2, 2B only: about 1.25 hours on a free T4 (writing about 1 hour, reading about 10 minutes, plus setup).
   Adding the 4B roughly doubles that.
 
-## Decided by Avi on 2026-12-27
+## Decided by Avanish on 2026-12-27
 
 - [x] **Models:** 2B only, because it makes about three times as many of these mistakes.
 - [x] **Bars:** 60% for check 1 and 3 points for check 2.

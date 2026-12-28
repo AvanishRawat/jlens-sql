@@ -1,6 +1,6 @@
 # J-lens text-to-SQL wrong-column flagger: design doc
 
-Dec 14, 2026 · @Avi
+Dec 14, 2026 · @Avanish
 
 ## Overview
 
@@ -8,12 +8,12 @@ An interpretability study, with a demo, of whether a model's readable internals 
 
 - **Pitch:** readable, label-free early warnings of wrong-column errors in self-hosted text-to-SQL models. They matter most where running a query is expensive, such as a cloud warehouse billed per query.
 - **Status:** design reviewed adversarially on 2026-12-14 (26 issues, all addressed below). Next step: the pilot and its go/no-go rule.
-- **Owner:** Avi. Claude is the sparring partner and reviewer; Claude Code builds from this spec.
-- **Rule for this doc:** every design decision is Avi's and goes in the decision log with its reason. Sections marked *proposed* are options to react to, not decisions.
+- **Owner:** Avanish. Claude is the sparring partner and reviewer; Claude Code builds from this spec.
+- **Rule for this doc:** every design decision is Avanish's and goes in the decision log with its reason. Sections marked *proposed* are options to react to, not decisions.
 
 ## Problem and users
 
-Text-to-SQL models often write queries that run but use the wrong column, so the answer is quietly wrong. Checks after generation (rerunning, sampling several queries) catch some of this but cost time and money on large warehouses, and they can't say *why* the model went wrong. Avi settled this section on 2026-12-22.
+Text-to-SQL models often write queries that run but use the wrong column, so the answer is quietly wrong. Checks after generation (rerunning, sampling several queries) catch some of this but cost time and money on large warehouses, and they can't say *why* the model went wrong. Avanish settled this section on 2026-12-22.
 
 **Problem statement:** researchers and engineers have no readable, early signal of which column a text-to-SQL model is about to get wrong, or why.
 
@@ -32,9 +32,9 @@ Text-to-SQL models often write queries that run but use the wrong column, so the
 
 **Question:** can a model's readable internals say *which* column a text-to-SQL query will get wrong, *how early* before it is written, and is that signal *causal*? These three parts are what separate this project from [Foreword](https://arxiv.org/abs/2610.28187), which predicts task failure in general.
 
-*Changed by Avi on 2026-12-28, after the re-check failed: the main question is now the one in [PROBE.md](PROBE.md). H1 is reported as not supported, and H2 to H5 as worded for the lens are dropped. The original text is kept below.*
+*Changed by Avanish on 2026-12-28, after the re-check failed: the main question is now the one in [PROBE.md](PROBE.md). H1 is reported as not supported, and H2 to H5 as worded for the lens are dropped. The original text is kept below.*
 
-**Hypotheses, ranked by importance (confirmed by Avi on 2026-12-22):**
+**Hypotheses, ranked by importance (confirmed by Avanish on 2026-12-22):**
 
 1. **H1, localization (main):** on queries with a wrong column, the readout ranks the wrong column above the gold one, and so points to the error.
 2. **H2, lead time:** that signal appears a measurable number of tokens before the wrong column is written, not only at the moment of writing, when ordinary token probability already shows it.
@@ -48,7 +48,7 @@ Text-to-SQL models often write queries that run but use the wrong column, so the
 
 ## Pilot and go/no-go
 
-Before building the full pipeline, a pilot answers the questions critique can't: can the readout tell columns apart, does it work on SQL prompts, and is there any signal? Both Qwen3.5-4B and Qwen3.5-2B run on the same pilot questions. The pilot is enriched so it has enough errors to judge: SQL is generated for about 700–800 build-split questions, then the readout is analysed on every wrong-column case (target at least 60) plus an equal number of correct ones. The configuration (lens, layers, multi-token method) is chosen on half of these cases and tested once on the other half. Thresholds were set by Avi on 2026-12-22, before any results.
+Before building the full pipeline, a pilot answers the questions critique can't: can the readout tell columns apart, does it work on SQL prompts, and is there any signal? Both Qwen3.5-4B and Qwen3.5-2B run on the same pilot questions. The pilot is enriched so it has enough errors to judge: SQL is generated for about 700–800 build-split questions, then the readout is analysed on every wrong-column case (target at least 60) plus an equal number of correct ones. The configuration (lens, layers, multi-token method) is chosen on half of these cases and tested once on the other half. Thresholds were set by Avanish on 2026-12-22, before any results.
 
 | Check | What it measures | Why it could sink the project |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Before building the full pipeline, a pilot answers the questions critique can't:
 | Compute | Time and storage per question with on-the-fly scoring | Sets what fits on free Colab |
 | Thinking mode | Accuracy and readout with thinking on vs. off | Decides whether visible reasoning is a baseline |
 
-**Go/no-go rule (set by Avi on 2026-12-22, before the pilot):**
+**Go/no-go rule (set by Avanish on 2026-12-22, before the pilot):**
 
 - **Table separation** is top-1 accuracy at picking the right table among candidate columns that share a name. Chance is the mean of 1/k, where k is the number of same-name candidates. The bar is chance + 10 percentage points. It is measured with multi-token method B.
 - **AUC** is measured on the held-out half of the pilot cases, with the configuration already fixed on the other half.
@@ -71,7 +71,7 @@ The pilot also produces the early public milestone: a public repo plus one findi
 
 ## Scope
 
-v1 is the pilot, the full study on Spider (H1–H5), and an honest demo. Everything else waits. *Proposed; Avi decides.*
+v1 is the pilot, the full study on Spider (H1–H5), and an honest demo. Everything else waits. *Proposed; Avanish decides.*
 
 | Tier | In it |
 | --- | --- |
@@ -82,7 +82,7 @@ v1 is the pilot, the full study on Spider (H1–H5), and an honest demo. Everyth
 
 ## Architecture
 
-One shared core runs the model once per question and scores everything from that pass, so every signal sees the same query. The research harness and the demo only consume its output. *Proposed; Avi decides the parts.*
+One shared core runs the model once per question and scores everything from that pass, so every signal sees the same query. The research harness and the demo only consume its output. *Proposed; Avanish decides the parts.*
 
 *Diagram: One shared core feeds both the study and the demo (proposed) (proposed pipeline · 8 parts, flag before execution)*
 
@@ -126,9 +126,9 @@ The readout engine is highlighted because it is the part under test. It sits beh
 
 **Proposed data: Spider** ([CC BY-SA 4.0](https://huggingface.co/datasets/xlangai/spider)) as the main set. **BIRD** (also [CC BY-SA 4.0](https://bird-bench.github.io)) comes later, because its answer keys are noisier. Any data shown in the demo credits Spider and keeps its license.
 
-**Splits, fixed before any code (approved by Avi on 2026-12-22):** drawn from the 7,000 questions in `train_spider.json`, split **by database** so no database (and no rephrasing of the same query) appears in two splits. About 70% build and 30% tune, seed 42. The pilot pool is a subset of build.
+**Splits, fixed before any code (approved by Avanish on 2026-12-22):** drawn from the 7,000 questions in `train_spider.json`, split **by database** so no database (and no rephrasing of the same query) appears in two splits. About 70% build and 30% tune, seed 42. The pilot pool is a subset of build.
 
-*Changed by Avi on 2026-12-28, after the re-check failed: the trained probe is trained and chosen on build, and confirmed once on tune. Any later threshold comes from build. Test is unchanged. See [PROBE.md](PROBE.md).*
+*Changed by Avanish on 2026-12-28, after the re-check failed: the trained probe is trained and chosen on build, and confirmed once on tune. Any later threshold comes from build. Test is unchanged. See [PROBE.md](PROBE.md).*
 
 | Split | Source | Used for |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ The readout engine is highlighted because it is the part under test. It sits beh
 
 ## Baselines and metrics
 
-The readout counts as a result only if it adds something beyond the cheap signals and comes close to a trained probe without needing labels. This section is locked before code is written; any later change goes in the decision log with a reason. *Proposed; Avi decides.*
+The readout counts as a result only if it adds something beyond the cheap signals and comes close to a trained probe without needing labels. This section is locked before code is written; any later change goes in the decision log with a reason. *Proposed; Avanish decides.*
 
 **Signals compared:**
 
@@ -177,9 +177,9 @@ The readout counts as a result only if it adds something beyond the cheap signal
 - **Linking (H5):** recall@k of gold columns minus the lexical-overlap prediction.
 - **Uncertainty:** 95% bootstrap intervals, resampling questions rather than columns, because columns in one query aren't independent.
 
-*Changed by Avi on 2026-12-28, after the re-check failed: the bar is now the one in [PROBE.md](PROBE.md). The targets below are reported as not reached or not tested.*
+*Changed by Avanish on 2026-12-28, after the re-check failed: the bar is now the one in [PROBE.md](PROBE.md). The targets below are reported as not reached or not tested.*
 
-**Success targets (set by Avi on 2026-12-22, ambitious):**
+**Success targets (set by Avanish on 2026-12-22, ambitious):**
 
 - Names the wrong column (top-1) in at least 65% of wrong-column queries; chance is roughly 30%.
 - Median lead time of at least 10 tokens before the wrong column is written.
@@ -192,7 +192,7 @@ These targets stay fixed once results arrive. A miss is reported as a miss.
 
 ## Compute and deployment
 
-Research runs on free Colab by storing only scores, and the demo is a free static site with randomly chosen real examples, because free live hosting for a model with internals got much worse in 2026. *Proposed; Avi decides.*
+Research runs on free Colab by storing only scores, and the demo is a free static site with randomly chosen real examples, because free live hosting for a model with internals got much worse in 2026. *Proposed; Avanish decides.*
 
 **Compute plan for the study:**
 
@@ -253,7 +253,7 @@ As of 2026-12-14, no published work applies the J-lens to text-to-SQL schema lin
 
 ## Decision log
 
-Only decisions Avi has made are listed here, newest first. Proposals elsewhere in the doc become rows once he confirms them.
+Only decisions Avanish has made are listed here, newest first. Proposals elsewhere in the doc become rows once he confirms them.
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
@@ -265,7 +265,7 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 | 2026-12-28 | Stop after training if the best gain on build is under 3 points, and try no third method | Trying methods until one passes would make a pass meaningless | Running the final check anyway; a further pivot |
 | 2026-12-27 | Run the [pilot re-check](RECHECK.md) before the full study: two checks inside the same query, 2B only, bars of 60% and 3 points over word matching, and a narrower study if only one passes. The pilot's official GO is still reported | The audit found that a random lens passes the pilot's AUC bar 71% of the time on the 2B, and word matching beats the lens on both pilot checks | Acting on the GO; pivoting right away; both models; stricter bars; requiring both checks |
 | 2026-12-25 | Add a second, stricter wrong-column result ("swaps only"): the query misses a column gold needs and uses a different one. The main label and the go/no-go rule stay the same | In the blind check, 20 of 40 wrong-column labels were clear column mistakes: 13 of 19 swaps, 7 of 21 others. Decided before any lens result was seen | Only the main label; changing the main label |
-| 2026-12-25 | Claude does the pilot's blind label hand-check, and it is reported as Claude's, not a human's | It is slow manual work, and Avi judged Claude better at it | Avi checking the labels |
+| 2026-12-25 | Claude does the pilot's blind label hand-check, and it is reported as Claude's, not a human's | It is slow manual work, and Avanish judged Claude better at it | Avanish checking the labels |
 | 2026-12-25 | Thinking mode is decided after the pilot's go/no-go | It uses scarce GPU time and doesn't affect the go/no-go | Testing it before the go/no-go |
 | 2026-12-24 | Table separation uses every correct test-half query with a table to tell apart, not only the matched sample. The bar and the AUC's cases stay the same | At 800 questions the 4B's matched sample had 9 such columns and all its correct queries have 140; with so few, a lens that knows nothing would often pass by luck. Decided before any lens result was seen | Only the matched sample |
 | 2026-12-24 | How the pilot code reads the rules: the seven ticked points under "To confirm before the pilot runs" | They fill gaps in the go/no-go rule, and were settled before any lens result was seen | Leaving them to the code |
@@ -279,7 +279,7 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 | 2026-12-22 | Column spelling: compare space only and all three combined on the config half | Settles it without touching the test half | Fixing one in advance |
 | 2026-12-22 | Build the pilot code before the Colab setup check has run | Saves a day; run settings can still change in the notebook | Waiting for the setup check |
 | 2026-12-22 | Score three spellings of each column: after a space, a dot and an opening bracket (`" name"`, `".name"`, `"(name"`). Table names use the space spelling | Qwen merges the character before a name into its first token, so each spelling is a different token | Scoring the bare `name`, which rarely appears in SQL |
-| 2026-12-22 | Commit locally on a branch; Avi reviews and pushes. Public repo, with private details kept out of the public design doc | Avi reviews everything before it is public | Claude pushing directly |
+| 2026-12-22 | Commit locally on a branch; Avanish reviews and pushes. Public repo, with private details kept out of the public design doc | Avanish reviews everything before it is public | Claude pushing directly |
 | 2026-12-22 | Provisional prompt: `CREATE TABLE` schema first, question last, SQL-only output | The model reads left to right, so only tokens after the question can reflect it. The final format is chosen on build | Question first |
 | 2026-12-22 | Apache-2.0 for the code; Spider data stays CC BY-SA 4.0 | Matches the reference lens code | MIT |
 | 2026-12-22 | Model choice uses only J-lens and logit lens; J++ and R-lens are secondary analyses on the 4B only | Same comparison for both models; the 2B has no R-lens | Uneven comparison across models |
@@ -301,7 +301,7 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 | 2026-12-22 | Primary user: researchers first | After the redesign the project is a research study with a demo; engineers can’t use it in production yet | ML engineer first |
 | 2026-12-14 | Red-team the design and rework it before any code | Find failure points while they are cheap to fix | Building straight from the first draft |
 | 2026-12-14 | Go ahead after feasibility checks | Novelty, tooling, data and licenses passed; hosting needs a static-first plan | — |
-| 2026-12-14 | Design decisions made with Claude in this doc; Claude Code builds from it | Keeps a record and makes the decisions Avi's own | Letting Claude Code decide the design |
+| 2026-12-14 | Design decisions made with Claude in this doc; Claude Code builds from it | Keeps a record and makes the decisions Avanish's own | Letting Claude Code decide the design |
 | 2026-12-14 | Fine if the project takes longer than about two weeks | Scope can grow; ship a v1 early and add to it | A two-week cap |
 | 2026-12-14 | Add a deployable app on top of the research | Wants something useful that people can click | Research only |
 | 2026-11-30 | Text-to-SQL schema linking with the J-lens | DS-relevant, novel, runs on free Colab | Time-series workspace study (riskier); quantization, Qwen's internal language, training checkpoints, tool calls, probes vs. J-lens (already done) |
@@ -312,9 +312,9 @@ The first group must be answered before the pilot runs, because the pilot's thre
 
 **Before the pilot:**
 
-All settled by Avi on 2026-12-22; see the decision log. Multi-token methods compared in the pilot: average over tokens, and table + column scored together.
+All settled by Avanish on 2026-12-22; see the decision log. Multi-token methods compared in the pilot: average over tokens, and table + column scored together.
 
-**To confirm before the pilot runs** (how the pilot code reads the rules where they leave room). The first seven were confirmed by Avi on 2026-12-24; the last only matters if thinking mode is tested:
+**To confirm before the pilot runs** (how the pilot code reads the rules where they leave room). The first seven were confirmed by Avanish on 2026-12-24; the last only matters if thinking mode is tested:
 
 - [x] A "rival" column is any schema column the query doesn't use.
 - [x] The model's last layer can't be chosen, because there the readout is the model's own output, not a lens. It is reported for comparison.
@@ -339,7 +339,7 @@ All settled by Avi on 2026-12-22; see the decision log. Multi-token methods comp
 
 ## Timeline
 
-The build starts after Dec 21. The pilot's go/no-go is the key gate, and it also produces the early-January public milestone. Dates after Dec 21 are Avi's to set. *Proposed.*
+The build starts after Dec 21. The pilot's go/no-go is the key gate, and it also produces the early-January public milestone. Dates after Dec 21 are Avanish's to set. *Proposed.*
 
 *Diagram: The pilot's go/no-go decides everything after it (proposed, not to scale) (roadmap · 5 phases, 4 gates, not to scale)*
 
