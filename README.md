@@ -7,7 +7,19 @@ before the column is written, and whether the signal is **causal**. The main ins
 [Jacobian lens](https://github.com/anthropics/jacobian-lens), which turns a model's activations at any layer into
 the tokens it is leaning towards. The full spec and decision log are in [docs/DESIGN.md](docs/DESIGN.md).
 
-**Status (2026-12-28):** the pilot passed its go/no-go rule, but an audit found that random scores often pass it too. A fairer [re-check](docs/RECHECK.md) on 1,501 fresh questions, with its bars fixed in advance, failed both of its checks: just before the SQL, the lens ranked the wrong column above the right one 51% of the time (bar: 60%), and it added 1.6 points to simple word matching (bar: 3). A [trained probe](docs/PROBE.md) then gained 2.1 points over free signals (word matching, the model's own confidence and three plain facts), under its bar of 3, so the final check was not run. Every run is logged in [runs/](runs/).
+## Result
+
+**Not well enough to be useful, in this study.** On Qwen3.5-2B:
+
+- **The pilot passed, but the pass meant little.** An audit found that random scores clear the same bar 71% of the time.
+- **The lens failed a fairer test** on 1,501 new questions. Before the SQL starts, it ranked the wrong column above the
+  right one 51% of the time, a coin flip. It added 1.6 points to simple word matching (bar: 3).
+- **A trained probe gained 2.1 points** over free signals such as word matching and the model's own confidence (bar: 3).
+
+![Best probe gain at each layer, peaking at 2.1 points under a bar of 3](docs/figures/probe_by_layer.svg)
+
+The bars were set before each result. **[Read the write-up](docs/WRITEUP.md)** for the details, the limits and one
+untested lead. Every run is logged in [runs/](runs/).
 
 ## Set up
 

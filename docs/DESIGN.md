@@ -257,6 +257,7 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-28 | Stop at step 1 and [write it up](WRITEUP.md). Then test the last-token lead as a separate follow-up, with its own plan and bar approved first and one try on tune | Step 1 gained 2.1 points against a bar of 3. The lead (4.6) was fixed in advance as not deciding, so it can't change this study's conclusion | Testing the lead before the write-up; dropping it |
 | 2026-12-28 | Pivot to a [trained probe](PROBE.md), as the re-check's decision table says. Bar: 3 points over the free signals (word matching, the model's confidence and three plain facts), with the interval above 0 | Both re-check checks failed. Confidence already adds about 3 points to word matching, so it belongs in the baseline | Stopping now; a 5-point bar; word matching as the only baseline |
 | 2026-12-28 | Train the probe on build and confirm once on tune. Changes the locked splits | Build has about twice the examples, and tune's 37 databases are new to the study | Training on tune and confirming on build |
 | 2026-12-28 | The probe question replaces H1 as the main one, H1 is reported as not supported, H2 to H5 are dropped, and the old success targets are reported as not reached or not tested. Changes the locked hypotheses and targets | They were written for the lens, and one target compares it with the probe | Keeping them and reporting each as not tested |
