@@ -1,0 +1,206 @@
+{
+  "name": "recheck_confirm",
+  "started_utc": "20261228T221201Z",
+  "git": {
+    "commit": "1188f88979d01b10e6e82c5953a2e9410ac8b2a8",
+    "dirty": false
+  },
+  "python": "3.11.7",
+  "versions": {
+    "torch": "2.16.0+cpu",
+    "transformers": "5.27.1",
+    "pyarrow": "27.0.0",
+    "numpy": "2.4.6"
+  },
+  "config": {
+    "model": "qwen3.5-2b",
+    "setups": {
+      "model": "qwen3.5-2b",
+      "chosen_in": "20261227T161832Z_recheck_choose",
+      "check1": {
+        "setup": {
+          "lens": "jlens",
+          "layer": 2,
+          "method": "B",
+          "spelling": "space"
+        }
+      },
+      "check2": {
+        "setup": {
+          "lens": "logit",
+          "layer": 13,
+          "method": "A",
+          "spelling": "space"
+        },
+        "weights": {
+          "words": 2.5857191629318526,
+          "lens": 1.1404395414361364
+        }
+      }
+    },
+    "bars": [
+      0.6,
+      0.03
+    ],
+    "judge": "Claude (Opus 5.6), scores hidden. Not a human check"
+  },
+  "results": {
+    "check1": {
+      "queries": 101,
+      "databases": 44,
+      "wrong_above_gold": 0.508,
+      "ci": [
+        0.406,
+        0.611
+      ],
+      "word_matching": 0.279,
+      "passes": false
+    },
+    "check2": {
+      "queries": 170,
+      "databases": 63,
+      "word_matching": 0.828,
+      "with_lens": 0.844,
+      "gain": 0.016,
+      "gain_ci": [
+        -0.006,
+        0.042
+      ],
+      "lens_alone": 0.584,
+      "passes": false
+    },
+    "then": "pivot to the trained probe",
+    "check1_blind_confirmed_only": {
+      "queries": 85,
+      "databases": 41,
+      "wrong_above_gold": 0.51,
+      "ci": [
+        0.394,
+        0.631
+      ],
+      "word_matching": 0.232
+    },
+    "blind_verdicts": {
+      "gold": 13,
+      "clear": 93,
+      "other": 4
+    },
+    "cases": {
+      "questions": 1501,
+      "with_a_comparison": 201,
+      "with_enough_other_questions": 185
+    },
+    "verdict_by_question": {
+      "train-02853": "gold",
+      "train-03461": "clear",
+      "train-05668": "clear",
+      "train-03280": "clear",
+      "train-02329": "clear",
+      "train-02572": "clear",
+      "train-03620": "clear",
+      "train-06594": "clear",
+      "train-04449": "clear",
+      "train-02876": "clear",
+      "train-06541": "clear",
+      "train-02733": "clear",
+      "train-04856": "clear",
+      "train-01180": "clear",
+      "train-00707": "clear",
+      "train-06867": "clear",
+      "train-02573": "clear",
+      "train-00796": "other",
+      "train-04478": "clear",
+      "train-00273": "clear",
+      "train-00261": "clear",
+      "train-06593": "clear",
+      "train-01037": "clear",
+      "train-01061": "clear",
+      "train-02732": "other",
+      "train-02362": "clear",
+      "train-05308": "clear",
+      "train-03400": "gold",
+      "train-03557": "clear",
+      "train-05273": "clear",
+      "train-00293": "gold",
+      "train-05401": "clear",
+      "train-01060": "clear",
+      "train-05739": "gold",
+      "train-02877": "clear",
+      "train-03011": "gold",
+      "train-05573": "clear",
+      "train-04578": "clear",
+      "train-03741": "clear",
+      "train-03018": "clear",
+      "train-05631": "clear",
+      "train-04920": "clear",
+      "train-01634": "clear",
+      "train-06155": "clear",
+      "train-05945": "clear",
+      "train-04998": "clear",
+      "train-03175": "clear",
+      "train-00717": "gold",
+      "train-02211": "clear",
+      "train-03314": "clear",
+      "train-00271": "clear",
+      "train-03619": "clear",
+      "train-06994": "clear",
+      "train-02715": "clear",
+      "train-03161": "clear",
+      "train-02352": "clear",
+      "train-02587": "clear",
+      "train-05958": "clear",
+      "train-06665": "gold",
+      "train-03523": "clear",
+      "train-06868": "clear",
+      "train-00272": "clear",
+      "train-03188": "clear",
+      "train-00560": "clear",
+      "train-06175": "clear",
+      "train-00086": "clear",
+      "train-04479": "clear",
+      "train-01117": "clear",
+      "train-00270": "clear",
+      "train-05385": "gold",
+      "train-05374": "clear",
+      "train-03010": "gold",
+      "train-05957": "clear",
+      "train-04877": "clear",
+      "train-02586": "clear",
+      "train-01294": "clear",
+      "train-03402": "clear",
+      "train-00286": "gold",
+      "train-03784": "clear",
+      "train-05912": "clear",
+      "train-00566": "gold",
+      "train-02594": "clear",
+      "train-04494": "clear",
+      "train-01906": "clear",
+      "train-04657": "clear",
+      "train-06384": "clear",
+      "train-02353": "clear",
+      "train-02765": "clear",
+      "train-04491": "clear",
+      "train-00695": "clear",
+      "train-02207": "clear",
+      "train-02212": "clear",
+      "train-02363": "gold",
+      "train-04654": "clear",
+      "train-05669": "clear",
+      "train-00257": "clear",
+      "train-03198": "other",
+      "train-05911": "clear",
+      "train-00943": "clear",
+      "train-02200": "clear",
+      "train-05384": "gold",
+      "train-03159": "clear",
+      "train-04956": "clear",
+      "train-01187": "clear",
+      "train-00244": "clear",
+      "train-03206": "other",
+      "train-03204": "clear",
+      "train-00607": "clear",
+      "train-01081": "clear",
+      "train-01179": "clear"
+    }
+  }
+}

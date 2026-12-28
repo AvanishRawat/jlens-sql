@@ -1,0 +1,31 @@
+{
+  "name": "recheck_after",
+  "note": "Exploratory, computed after the one-time result in 20261228T221201Z_recheck_confirm. It changes no verdict.",
+  "source": "the same fresh run and habit pool, code at 1188f88",
+  "independent_recomputation": {
+    "check1": 0.508,
+    "check2_word_matching": 0.828,
+    "check2_with_lens": 0.844,
+    "matches": true
+  },
+  "layers_19_to_22_mean_of_all_setups": {
+    "wrong_above_missing_gold": {
+      "value": 0.367,
+      "ci": [
+        0.276,
+        0.452
+      ]
+    },
+    "right_above_wrong_lens_alone": {
+      "value": 0.758,
+      "ci": [
+        0.708,
+        0.807
+      ]
+    }
+  },
+  "caveat": "On the first 2,400 questions the late layers showed the same directions. Word matching alone does better on both comparisons (it puts the wrong column above gold in 0.279 and right above wrong in 0.828), so this may only reflect words shared with the question.",
+  "blind_verdicts": {
+    "judge": "Claude (Opus 5.6), before any fresh score was opened. Not a human check"
+  }
+}

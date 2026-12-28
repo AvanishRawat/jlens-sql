@@ -7,7 +7,7 @@ before the column is written, and whether the signal is **causal**. The main ins
 [Jacobian lens](https://github.com/anthropics/jacobian-lens), which turns a model's activations at any layer into
 the tokens it is leaning towards. The full spec and decision log are in [docs/DESIGN.md](docs/DESIGN.md).
 
-**Status:** the pilot code is built and tested, and a 20-question trial has run on Colab, but the pilot itself hasn't, so there are no results yet. Its go/no-go rule was fixed in advance.
+**Status (2026-12-28):** the pilot passed its go/no-go rule, but an audit found that random scores often pass it too. A fairer [re-check](docs/RECHECK.md) on 1,501 fresh questions, with its bars fixed in advance, failed both of its checks: just before the SQL, the lens ranked the wrong column above the right one 51% of the time (bar: 60%), and it added 1.6 points to simple word matching (bar: 3). Every run is logged in [runs/](runs/).
 
 ## Set up
 

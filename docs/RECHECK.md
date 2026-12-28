@@ -87,3 +87,14 @@ separation only where the question doesn't name the right table.
 - [x] **Models:** 2B only, because it makes about three times as many of these mistakes.
 - [x] **Bars:** 60% for check 1 and 3 points for check 2.
 - [x] **Decision table:** as above; one check passing is enough for a narrower study.
+
+## Result (2026-12-28)
+
+Computed once, on 1,501 fresh questions. **Both checks failed**, so by the table above the study pivots to the trained probe.
+
+| Check | Result | 95% interval | Bar |
+| --- | --- | --- | --- |
+| 1: wrong column above the gold one | 50.8% of 101 queries | 40.6% to 61.1% | 60%, interval above 50% |
+| 2: gain over word matching (82.8%) | +1.6 points on 170 queries | -0.6 to +4.2 | +3 points, interval above 0 |
+
+In the blind label check, Claude (not a human) confirmed 93 of the 110 check 1 cases. On the confirmed ones that could be scored, check 1 is 51.0%. Logs: `runs/20261228T221201Z_recheck_confirm` and, for exploratory numbers, `runs/20261228_recheck_after`.
