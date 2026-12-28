@@ -1,7 +1,7 @@
-# Trained-probe study (draft)
+# Trained-probe study
 
-*Drafted by Claude on 2026-12-28. **Not approved yet, and nothing here has been run.** No probe has been trained.
-The baseline numbers come from questions that were already used.*
+*Drafted by Claude and approved by Avi on 2026-12-28, before any probe had been trained. The baseline numbers come
+from questions that were already used.*
 
 ## Why
 
@@ -102,20 +102,20 @@ All on a free T4, 2B only. Reading took 2.9 s per query and writing about 2 s pe
 - Where a right and a wrong column share a name, the query's table aliases decide which mention is which. Queries
   where that fails are dropped and counted.
 
-## For Avi to decide
+## Decided by Avi on 2026-12-28
 
-The first three change sections of [DESIGN.md](DESIGN.md) that are locked.
+Each recommended option was approved. The first three change sections of [DESIGN.md](DESIGN.md) that are locked.
 
-- [ ] **Splits.** DESIGN.md trains the probe on tune. Recommended: train on build and confirm on tune, because
+- [x] **Splits.** DESIGN.md trains the probe on tune. Recommended: train on build and confirm on tune, because
   build has about twice the examples, and tune's databases are new. Cost: no unused train databases are left, so
   any later threshold comes from build. *Alternative: keep it as written, and confirm on build.*
-- [ ] **Main question.** The probe question above replaces H1 as the main one, H1 is reported as not supported, and
+- [x] **Main question.** The probe question above replaces H1 as the main one, H1 is reported as not supported, and
   H2 to H5 as worded for the lens are dropped. *Alternative: keep them and report each as not tested.*
-- [ ] **Targets.** "Within 0.05 of the trained probe" no longer makes sense with the probe as the main method. The
+- [x] **Targets.** "Within 0.05 of the trained probe" no longer makes sense with the probe as the main method. The
   bar above replaces it, and the others are reported as not reached or not tested.
-- [ ] **Bar.** 3 points over the free signals, the same as in the re-check. *Alternative: 5 points, a more useful
+- [x] **Bar.** 3 points over the free signals, the same as in the re-check. *Alternative: 5 points, a more useful
   gain, but a true 5 would then fail about half the time.*
-- [ ] **No stored activations (hard rule 4).** Recommended: keep the rule. The vectors stay in Colab's memory
+- [x] **No stored activations (hard rule 4).** Recommended: keep the rule. The vectors stay in Colab's memory
   (about 1.5 GB at most), and only the probe's weights and scores are saved. *Alternative: save them, so new ideas
   need no GPU, but that also makes it easy to keep trying until something works.*
-- [ ] **Stopping rule.** Stop after step 1 if it misses the bar, and no third method.
+- [x] **Stopping rule.** Stop after step 1 if it misses the bar, and no third method.

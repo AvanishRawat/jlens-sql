@@ -32,6 +32,8 @@ Text-to-SQL models often write queries that run but use the wrong column, so the
 
 **Question:** can a model's readable internals say *which* column a text-to-SQL query will get wrong, *how early* before it is written, and is that signal *causal*? These three parts are what separate this project from [Foreword](https://arxiv.org/abs/2610.28187), which predicts task failure in general.
 
+*Changed by Avi on 2026-12-28, after the re-check failed: the main question is now the one in [PROBE.md](PROBE.md). H1 is reported as not supported, and H2 to H5 as worded for the lens are dropped. The original text is kept below.*
+
 **Hypotheses, ranked by importance (confirmed by Avi on 2026-12-22):**
 
 1. **H1, localization (main):** on queries with a wrong column, the readout ranks the wrong column above the gold one, and so points to the error.
@@ -126,6 +128,8 @@ The readout engine is highlighted because it is the part under test. It sits beh
 
 **Splits, fixed before any code (approved by Avi on 2026-12-22):** drawn from the 7,000 questions in `train_spider.json`, split **by database** so no database (and no rephrasing of the same query) appears in two splits. About 70% build and 30% tune, seed 42. The pilot pool is a subset of build.
 
+*Changed by Avi on 2026-12-28, after the re-check failed: the trained probe is trained and chosen on build, and confirmed once on tune. Any later threshold comes from build. Test is unchanged. See [PROBE.md](PROBE.md).*
+
 | Split | Source | Used for |
 | --- | --- | --- |
 | Pilot | Drawn from build: SQL for \~700–800 questions; readout on every wrong-column case (target ≥60) plus as many correct ones | Go/no-go checks |
@@ -172,6 +176,8 @@ The readout counts as a result only if it adds something beyond the cheap signal
 - **Detection (H4):** PR-AUC (main, since positives are scarce) and ROC-AUC; the readout's added value over difficulty + self-consistency in a combined model.
 - **Linking (H5):** recall@k of gold columns minus the lexical-overlap prediction.
 - **Uncertainty:** 95% bootstrap intervals, resampling questions rather than columns, because columns in one query aren't independent.
+
+*Changed by Avi on 2026-12-28, after the re-check failed: the bar is now the one in [PROBE.md](PROBE.md). The targets below are reported as not reached or not tested.*
 
 **Success targets (set by Avi on 2026-12-22, ambitious):**
 
@@ -251,6 +257,11 @@ Only decisions Avi has made are listed here, newest first. Proposals elsewhere i
 
 | Date | Decision | Reason | Rejected |
 | --- | --- | --- | --- |
+| 2026-12-28 | Pivot to a [trained probe](PROBE.md), as the re-check's decision table says. Bar: 3 points over the free signals (word matching, the model's confidence and three plain facts), with the interval above 0 | Both re-check checks failed. Confidence already adds about 3 points to word matching, so it belongs in the baseline | Stopping now; a 5-point bar; word matching as the only baseline |
+| 2026-12-28 | Train the probe on build and confirm once on tune. Changes the locked splits | Build has about twice the examples, and tune's 37 databases are new to the study | Training on tune and confirming on build |
+| 2026-12-28 | The probe question replaces H1 as the main one, H1 is reported as not supported, H2 to H5 are dropped, and the old success targets are reported as not reached or not tested. Changes the locked hypotheses and targets | They were written for the lens, and one target compares it with the probe | Keeping them and reporting each as not tested |
+| 2026-12-28 | Still no stored activations: they stay in Colab's memory, and only the probe's weights and scores are saved | Saving them would make it easy to keep trying until something works | Saving about 1.5 GB of vectors |
+| 2026-12-28 | Stop after training if the best gain on build is under 3 points, and try no third method | Trying methods until one passes would make a pass meaningless | Running the final check anyway; a further pivot |
 | 2026-12-27 | Run the [pilot re-check](RECHECK.md) before the full study: two checks inside the same query, 2B only, bars of 60% and 3 points over word matching, and a narrower study if only one passes. The pilot's official GO is still reported | The audit found that a random lens passes the pilot's AUC bar 71% of the time on the 2B, and word matching beats the lens on both pilot checks | Acting on the GO; pivoting right away; both models; stricter bars; requiring both checks |
 | 2026-12-25 | Add a second, stricter wrong-column result ("swaps only"): the query misses a column gold needs and uses a different one. The main label and the go/no-go rule stay the same | In the blind check, 20 of 40 wrong-column labels were clear column mistakes: 13 of 19 swaps, 7 of 21 others. Decided before any lens result was seen | Only the main label; changing the main label |
 | 2026-12-25 | Claude does the pilot's blind label hand-check, and it is reported as Claude's, not a human's | It is slow manual work, and Avi judged Claude better at it | Avi checking the labels |
