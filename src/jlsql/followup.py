@@ -1,4 +1,5 @@
-"""The follow-up study, step 1 (docs/FOLLOWUP.md): try to break the last-token lead on build.
+"""The follow-up study (docs/FOLLOWUP.md). Step 1: try to break the last-token lead on build.
+Step 3: test the frozen probe once on tune.
 
 The lead: read at the last token of a column's name, a probe on layer 18 gained 4.6 points over the
 free signals. At that token the model has just read the name itself, so two checks were missing: the
@@ -6,17 +7,24 @@ same probe with right and wrong swapped at random, and a probe on layer 0, which
 token. Nothing is searched for layer 18: its setup is fixed.
 """
 
+import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 import torch
 
-from jlsql import probe, recheck
-from jlsql.config import load_pinned, open_run
+from jlsql import pilot, probe, recheck
+from jlsql.analysis import auc
+from jlsql.config import ROOT, load_pinned, open_run
+from jlsql.data import Question, load_split
+from jlsql.labeler import RULE
+from jlsql.links import has_star
 from jlsql.probe import PENALTIES, Data, Pairs, make_folds, make_pairs, search, summary
 
 LAYER, PENALTY, PLACE, SHUFFLES, BAR = 18, 0.1, "last", 10, recheck.GAIN_BAR
+FROZEN = ROOT / "configs/lead_probe.npz"  # step 1's probe, and how it combines with the free signals
+VERDICTS = ("clear", "gold", "other")       # as in scripts/recheck_blind.py
 
 
 def analyse_lead(data: Data, *, device: str = "cpu", shuffles: int = SHUFFLES, layer: int = LAYER) -> tuple[dict, dict, list[dict]]:
@@ -101,3 +109,74 @@ def print_lead(r: dict) -> None:
     print(f"3. Gain over the free signals plus a layer 0 probe: {span(r['gain_over_free_signals_plus_layer_0'])} points, bar {pct(r['bar'])}: {mark(c)}")
     print(f"   (layer 0 by itself gains {span(r['layer_0']['gain'])})")
     print("STEP 1: " + ("GO ON to the one test on tune" if r["go_to_step_3"] else "STOP, the lead is not confirmed"))
+
+
+# --- step 3: one test on tune ----------------------------------------------------------------
+
+def tune_questions() -> list[Question]:
+    """Tune questions, without those whose gold query has SELECT * (as in the pilot)."""
+    return [q for q in load_split("tune") if not has_star(q.gold_sql)]
+
+
+def run_final(root: Path, *, key: str = recheck.MODEL, device: str = "cuda", questions: list[Question] | None = None,
+              frozen: Path = FROZEN, layer: int = LAYER) -> Path:
+    """Write SQL for every tune question, then score the columns with the frozen probe. Safe to call
+    again after a disconnect. Prints counts only, never a result: the labels are judged blind first."""
+    from jlsql.models import load_model
+
+    pin, weights = load_pinned(), np.load(frozen)
+    config = {"model": pin["models"][key]["id"], "model_revision": pin["models"][key]["revision"], "seed": pin["seed"],
+              "generation": pin["generation"], "label_rule": RULE, "layer": layer, "place": PLACE, "free_signals": list(probe.FREE),
+              "frozen_probe": hashlib.sha256(weights["probe"].tobytes() + weights["combined"].tobytes()).hexdigest()[:12]}
+    run_dir = open_run(f"lead_final_{key}", config, root)
+    m = load_model(key, device=device)
+    print("1 of 2: writing SQL")
+    records = pilot.generate_stage(m, run_dir, questions=questions or tune_questions())
+    items, counts = probe.pick_queries(records, m.tokenizer)
+    path = run_dir / "columns.jsonl"
+    if not path.exists():
+        print(f"\n2 of 2: reading {counts}")
+        data = probe.collect(m, items)
+        scores = data.vectors[PLACE][:, layer].double().numpy() @ weights["probe"]
+        part = run_dir / "columns.part"
+        with open(part, "w", encoding="utf-8") as f:
+            for row, free, score in zip(data.rows, data.free, scores):
+                f.write(json.dumps({**row, **dict(zip(probe.FREE, free.tolist())), "probe": float(score)}) + "\n")
+        part.replace(path)  # so the file only exists once it is complete
+    print(f"\nDone: {len(records)} questions written, {counts['compared']} queries to compare. No result is shown here on purpose.")
+    return run_dir
+
+
+def confirm(rows: list[dict], verdicts: dict[str, str], weights) -> dict:
+    """The one result: the frozen weights on tune, with nothing trained. Gain of at least the bar
+    and a 95% interval above 0, or it is not confirmed."""
+    free, score = np.array([[r[k] for k in probe.FREE] for r in rows]), np.array([r["probe"] for r in rows])
+    alone, both = free @ weights["free_only"], free @ weights["combined"][:-1] + score * weights["combined"][-1]
+
+    def compare(kept: list[int]) -> dict:
+        pairs = make_pairs([rows[i] for i in kept], dict.fromkeys((r["db_id"] for r in rows), 0))
+        wins = lambda s: probe.query_wins(torch.as_tensor(s[kept][pairs.right] - s[kept][pairs.wrong]), pairs).numpy()
+        a, b = wins(alone), wins(both)
+        gain = summary(b - a, pairs)
+        return {"queries": len(pairs.dbs), "databases": len(set(pairs.dbs)), "free_signals": summary(a, pairs), "with_probe": summary(b, pairs),
+                "gain": gain, "probe_alone": summary(wins(score), pairs),
+                "confirmed": bool((b - a).mean() >= BAR and gain["ci"][0] > 0), "rules_out_the_bar": gain["ci"][1] < BAR}
+
+    compared = {r["qid"] for r in rows if r["role"] == "right"}
+    if missing := compared - set(verdicts):
+        raise ValueError(f"{len(missing)} compared queries have no blind verdict yet")
+    if odd := set(verdicts.values()) - set(VERDICTS):
+        raise ValueError(f"unknown verdicts: {odd}")
+    main = compare([i for i, r in enumerate(rows) if r["qid"] in compared])
+    clear = compare([i for i, r in enumerate(rows) if r["qid"] in compared and verdicts[r["qid"]] == "clear"])
+
+    by_query = {}
+    for i, r in enumerate(rows):
+        by_query.setdefault(r["qid"], []).append(i)
+    wrong = np.array([q in compared for q in by_query])
+    warning = lambda s: np.array([-s[i].min() for i in by_query.values()])  # a query is as suspicious as its worst column
+    area = lambda w: round(float(auc(w, wrong)), 3)
+    return {**main, "bar": BAR, "not_part_of_the_decision": {
+        "blind_confirmed_only": clear,
+        "wrong_queries_from_correct_ones_auc": {"wrong": int(wrong.sum()), "correct": int((~wrong).sum()), "free_signals": area(warning(alone)),
+                                               "with_probe": area(warning(both)), "number_of_columns": area(np.array([float(len(i)) for i in by_query.values()]))}}}

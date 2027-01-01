@@ -101,3 +101,22 @@ Each recommended option was approved.
 - [x] **Labels.** Recommended: Claude judges all of them blind, and Avanish judges 20 at random without seeing Claude's
   answers. How often the two agree is reported. *Alternative: Claude only, as before.*
 - [x] **Stopping rule.** One try, no extension, and the modelling ends either way.
+
+## Result of step 1 (2027-01-01)
+
+**Go on.** All three conditions hold, on the same 457 queries as before.
+
+| Condition | Result |
+| --- | --- |
+| Gain over the free signals (87.6%) is at least 3 points | **+4.6** (1.5 to 7.2) |
+| Larger than in each of 10 tries with right and wrong swapped | the best of them gained 0.4 |
+| At least 3 points better than the free signals plus a layer 0 probe | **+5.0** (1.9 to 7.8) |
+
+Layer 0 gained nothing (-0.4), so reading the name by itself doesn't explain the lead. The gain is the same number on the
+same questions, so it is **repeated, not confirmed**. Five of the 93 databases help the most; without them it is 3.0 points.
+
+Log: `runs/20270101_lead_step1`. Frozen probe: `configs/lead_probe.npz`.
+
+**Settled before step 3 runs:** a query is judged by the frozen weights only, and nothing is trained on tune. Labels get
+the same three verdicts as in the re-check (a clear mistake, gold is wrong or allows both, another reason). To tell wrong
+queries from correct ones, a query's score is that of its most suspicious column.
